@@ -1270,6 +1270,14 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
   .ov button{all:unset;cursor:pointer;text-decoration:underline;font-size:.75rem}
   .ov button:focus-visible{outline:2px solid currentColor}
   .ov progress{width:100%;height:6px}
+  .range{display:flex;gap:4px;margin:0 0 8px}
+  .range button{flex:1;padding:6px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}
+  .range button[aria-pressed="true"]{background:var(--ink,#172943);color:#fff}
+  /* small month toolbar, month always readable */
+  .app .month-nav,.month-nav{gap:2px;padding:3px;border-radius:10px;width:auto;max-width:100%;align-self:flex-start;justify-content:flex-start}
+  .month-nav button{width:1.7rem;min-width:1.7rem;height:1.7rem;border-radius:7px;font-size:.85rem}
+  .month-nav #allTime{width:2.2rem;font-size:.65rem}
+  .month-nav .label{display:inline-block!important;width:auto!important;min-width:4.6rem;overflow:visible;text-overflow:clip;white-space:nowrap;text-align:center;font-size:.75rem}
 </style>
 </head>
 <body>
@@ -1540,12 +1548,15 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
       <div class="card-head trend-head">
         <div>
           <span>Cash flow trend</span>
-          <span class="card-subtitle">Income vs. expenses · last six months</span>
+          <span class="card-subtitle" id="trendSubtitle">Income vs. expenses</span>
         </div>
         <div class="chart-legend" aria-label="Chart legend">
           <span><i class="legend-dot income-dot"></i>Income</span>
           <span><i class="legend-dot expense-dot"></i>Expenses</span>
         </div>
+      </div>
+      <div class="range" id="trendRange" role="group" aria-label="Chart period">
+        <button type="button" data-range="day">Day</button><button type="button" data-range="week">Week</button><button type="button" data-range="month">Month</button><button type="button" data-range="year">Year</button>
       </div>
       <div class="trend-summary" id="trendSummary"></div>
       <div class="trend-chart" id="trendChart" role="img" aria-label="Six-month income and expense chart">
@@ -2046,7 +2057,7 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
   function render(){
     allTimeBtn.classList.toggle('active-all', showAll);
     monthLabel.textContent = showAll ? "All time" :
-      viewMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+      viewMonth.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
     const filterLabels = { Income: 'Income only', Expense: 'Expenses only', All: 'Income & expenses (no savings)', Savings: 'Savings only' };
     const baseTitle = showAll ? "All entries" : "This month's entries";
     tableTitle.textContent = activeFilter ? baseTitle : (showAll ? "All entries (income, expenses & savings)" : "This month's entries (income, expenses & savings)");
@@ -3250,6 +3261,17 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
     renderOverview();
   });
 
+  const rangeKey = 'ledger_trend_range_v1';
+  let trendRange = 'month';
+  try { const r = localStorage.getItem(rangeKey); if (['day','week','month','year'].includes(r)) trendRange = r; } catch(err) {}
+  document.getElementById('trendRange').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    trendRange = btn.dataset.range;
+    try { localStorage.setItem(rangeKey, trendRange); } catch(err) {}
+    renderAnalytics();
+  });
+
   function renderAnalytics(){
     renderOverview();
     const trendEl = document.getElementById('trendChart');
@@ -3260,36 +3282,58 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
     if (!trendEl || !trendSummaryEl || !insightsEl) return;
 
     const anchor = showAll ? new Date() : new Date(viewMonth.getFullYear(), viewMonth.getMonth(), 1);
+    // Buckets end today, or at the end of an earlier/later month being browsed.
+    const now = new Date();
+    const end = (showAll || monthKey(viewMonth) === monthKey(now)) ? now
+      : new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 0);
+    const y = end.getFullYear(), mo = end.getMonth(), day = end.getDate();
+    const iso = d => monthKey(d) + '-' + String(d.getDate()).padStart(2, '0');
+    const name = (d, o) => d.toLocaleDateString(undefined, o);
+    const count = { day: 7, week: 8, month: 6, year: 5 }[trendRange];
     const monthData = [];
-    for (let offset = 5; offset >= 0; offset--){
-      const d = new Date(anchor.getFullYear(), anchor.getMonth() - offset, 1);
-      const key = monthKey(d);
-      let monthIncome = 0, monthExpense = 0;
+    for (let offset = count - 1; offset >= 0; offset--){
+      let from, to, label, shortLabel;
+      if (trendRange === 'day'){
+        from = to = new Date(y, mo, day - offset);
+        label = name(from, { month:'long', day:'numeric', year:'numeric' });
+        shortLabel = name(from, { weekday:'short' });
+      } else if (trendRange === 'week'){ // Monday to Sunday
+        const monday = day - (end.getDay() + 6) % 7 - offset * 7;
+        from = new Date(y, mo, monday); to = new Date(y, mo, monday + 6);
+        shortLabel = name(from, { month:'short', day:'numeric' });
+        label = 'Week of ' + shortLabel;
+      } else if (trendRange === 'month'){
+        from = new Date(y, mo - offset, 1); to = new Date(y, mo - offset + 1, 0);
+        label = name(from, { month:'long', year:'numeric' });
+        shortLabel = name(from, { month:'short' });
+      } else {
+        from = new Date(y - offset, 0, 1); to = new Date(y - offset, 11, 31);
+        label = shortLabel = String(y - offset);
+      }
+      const a = iso(from), z = iso(to);
+      let income = 0, expense = 0;
       transactions.forEach(t => {
-        if (!t.date || t.date.slice(0, 7) !== key) return;
-        const amount = Number(t.amount) || 0;
-        if (t.type === 'Income') monthIncome += amount;
-        else if (t.type === 'Expense') monthExpense += amount;
+        const d = String(t.date || '').slice(0, 10);
+        if (d < a || d > z) return;
+        if (t.type === 'Income') income += Number(t.amount) || 0;
+        else if (t.type === 'Expense') expense += Number(t.amount) || 0;
       });
-      monthData.push({
-        key,
-        label: d.toLocaleDateString(undefined, { month:'long', year:'numeric' }),
-        shortLabel: d.toLocaleDateString(undefined, { month:'short' }),
-        income: monthIncome,
-        expense: monthExpense
-      });
+      monthData.push({ label, shortLabel, income, expense });
     }
+    const span = count + ' ' + trendRange + 's';
+    document.getElementById('trendSubtitle').textContent = 'Income vs. expenses, last ' + span;
+    document.querySelectorAll('#trendRange button').forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.range === trendRange));
 
     const trendIncome = monthData.reduce((sum, m) => sum + m.income, 0);
     const trendExpense = monthData.reduce((sum, m) => sum + m.expense, 0);
     trendSummaryEl.innerHTML = `
-      <div class="trend-total"><span class="trend-total-label">Income · 6 months</span><span class="trend-total-value income-text">${fmt(trendIncome)}</span></div>
-      <div class="trend-total"><span class="trend-total-label">Expenses · 6 months</span><span class="trend-total-value expense-text">${fmt(trendExpense)}</span></div>
+      <div class="trend-total"><span class="trend-total-label">Income, ${span}</span><span class="trend-total-value income-text">${fmt(trendIncome)}</span></div>
+      <div class="trend-total"><span class="trend-total-label">Expenses, ${span}</span><span class="trend-total-value expense-text">${fmt(trendExpense)}</span></div>
       <div class="trend-total"><span class="trend-total-label">Net cash flow</span><span class="trend-total-value">${fmt(trendIncome - trendExpense)}</span></div>`;
     trendEl.innerHTML = transactions.length
       ? buildTrendSvg(monthData)
-      : '<div class="chart-empty">Add your first income or expense to see your six-month cash-flow trend.</div>';
-    trendEl.setAttribute('aria-label', 'Six-month cash flow chart ending ' + monthData[monthData.length - 1].label);
+      : '<div class="chart-empty">Add your first income or expense to see your cash-flow trend.</div>';
+    trendEl.setAttribute('aria-label', 'Cash flow chart ending ' + monthData[monthData.length - 1].label);
 
     const periodTx = currentPeriodTx();
     const periodContribs = currentPeriodContribs();
