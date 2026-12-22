@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v8";
+const CACHE_VERSION = "v10";
 const CACHE_NAME = "ledger-cache-" + CACHE_VERSION;
 const APP_SHELL = [
   "./",

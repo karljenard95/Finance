@@ -1278,6 +1278,64 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
   .month-nav button{width:1.7rem;min-width:1.7rem;height:1.7rem;border-radius:7px;font-size:.85rem}
   .month-nav #allTime{width:2.2rem;font-size:.65rem}
   .month-nav .label{display:inline-block!important;width:auto!important;min-width:4.6rem;overflow:visible;text-overflow:clip;white-space:nowrap;text-align:center;font-size:.75rem}
+
+  /* month bar + picker */
+  .month-nav{position:relative}
+  .month-nav button.label{cursor:pointer;min-width:8.5rem;font-size:.85rem}
+  .month-picker{position:absolute;top:calc(100% + 6px);right:0;width:min(20rem,100%);min-width:17rem;z-index:60;padding:10px;border-radius:12px;background:#172943;border:1px solid rgba(255,255,255,.18);box-shadow:0 16px 32px rgba(0,0,0,.4)}
+  .month-picker[hidden]{display:none}
+  .mp-year{display:flex;align-items:center;justify-content:space-between;color:#fdfaf2;margin-bottom:8px}
+  .mp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .month-nav .month-picker button{width:auto;min-width:0;height:2.75rem;font-size:.9rem;border-radius:8px}
+  .month-nav .mp-grid button{background:rgba(255,255,255,.08);color:#fdfaf2}
+  .month-nav .mp-grid button.has-data{box-shadow:inset 0 -3px 0 var(--gold)}
+  .month-nav .mp-grid button[aria-current="true"]{background:#fdfaf2;color:#172943;font-weight:700}
+  @media (max-width:700px){
+    header{flex-wrap:wrap}
+    .app .month-nav,header .month-nav{flex:0 0 100%;width:100%;max-width:100%;align-self:stretch;justify-content:space-between;gap:2px;padding:4px}
+    header .month-nav button{width:2.4rem;min-width:2.4rem;height:2.6rem;font-size:1.1rem}
+    header .month-nav #allTime{width:2.7rem!important;font-size:.7rem!important}
+    header .month-nav button.label{flex:1;min-width:0;width:auto!important;font-size:1rem}
+    header .month-nav .month-picker{left:0;right:0;width:100%;min-width:0}
+    header .month-nav .month-picker button{width:auto;min-width:0;height:2.9rem}
+  }
+  @media (max-width:700px){
+    header .month-nav{flex-basis:100vw!important;width:100vw!important;max-width:100vw!important;margin-inline:calc(50% - 50vw);border-radius:0;border-inline:0}
+  }
+  /* tappable cash flow chart */
+  .range{gap:6px;padding:.8rem 1rem 0}
+  .range button{min-height:44px;font-weight:600}
+  .trend-chart{padding:.5rem 1rem}
+  .tb-max{font-size:.75rem;color:var(--text-soft);margin-bottom:8px}
+  .tb{display:flex;gap:4px}
+  .tb-col{flex:1;min-width:0;padding:6px 1px;background:transparent;border:1px solid transparent;border-radius:10px;cursor:pointer;color:var(--text-soft);font:600 .72rem 'Inter',sans-serif}
+  .tb-col[aria-pressed="true"]{border-color:var(--gold);background:rgba(184,134,59,.12);color:var(--text)}
+  .tb-bars{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:200px}
+  .tb-bars i{width:42%;max-width:28px;border-radius:5px 5px 0 0}
+  .tb-in{background:#13a27b}.tb-out{background:#e36a6a}
+  .tb-label{display:block;margin-top:8px;white-space:nowrap}
+  #trendDetail{padding:0 1rem;color:var(--text)}
+  #trendDetail:empty{display:none}
+  #trendDetail h4{margin:.6rem 0;font-size:1rem}
+  .td-totals{display:flex;flex-wrap:wrap;gap:8px 20px}
+  .td-totals span{display:block;font-size:.75rem;color:var(--text-soft)}
+  #trendDetail ul{list-style:none;margin:.8rem 0;padding:0}
+  #trendDetail li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--rule-soft);font-size:.85rem}
+  #trendDetail li small{display:block;color:var(--text-soft)}
+  #trendDetail li b{white-space:nowrap}
+  #trendDetail p{font-size:.8rem;color:var(--text-soft)}
+  .income-text{color:var(--income)}.expense-text{color:var(--expense)}
+  @media (max-width:700px){
+    .app .grid{gap:1.1rem}
+    .app .card-overall{margin-top:0!important}
+    .app .card-trend{order:-1}
+    .app .welcome-kicker,.app .welcome-copy p{display:none}
+    .app .ov{gap:10px}
+    .app .trend-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .app .trend-total-value{font-size:1.05rem}
+  }
+  .custom-category{margin-top:8px}
+  .custom-category[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -1368,11 +1426,13 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
               <option>Salary</option><option>Freelance</option><option>Food</option>
               <option>Transport</option><option>Bills</option><option>Rent</option>
               <option>Shopping</option><option>Health</option><option>Savings</option><option>Other</option>
+              <option value="__custom__">＋ Type my own…</option>
             </select>
+            <input type="text" id="customCategory" class="custom-category" maxlength="40" placeholder="Type your category" aria-label="Your own category" hidden>
             <div class="field-hint">E.g. pick "Salary" for your paycheck, "Food" for a meal.</div>
           </div>
           <div class="field">
-            <label for="description">Description (optional)</label>
+            <label for="description">Title / description (optional)</label>
             <input type="text" id="description" placeholder="e.g. Jeepney fare">
           </div>
         </div>
@@ -1499,12 +1559,20 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
     </div>
     <div class="month-nav">
       <button id="prevMonth" aria-label="Previous month">‹</button>
-      <span class="label mono" id="monthLabel">—</span>
+      <button type="button" class="label" id="monthLabel" aria-haspopup="true" aria-expanded="false" aria-controls="monthPicker" title="Pick a month">—</button>
       <button id="nextMonth" aria-label="Next month">›</button>
       <button id="allTime" title="Show all entries">ALL</button>
       <button id="refreshBtn" title="Refresh from Google Sheet" aria-label="Refresh">⟳</button>
       <button id="connectionSettingsBtn" class="connection-settings-btn" type="button" title="Connection settings" aria-label="Connection settings">⚙</button>
       <button id="themeToggle" class="theme-toggle" type="button" title="Toggle theme" aria-label="Toggle dark mode">◐</button>
+      <div class="month-picker" id="monthPicker" role="dialog" aria-label="Pick a month" hidden>
+        <div class="mp-year">
+          <button type="button" id="mpPrevYear" aria-label="Previous year">‹</button>
+          <strong id="mpYear"></strong>
+          <button type="button" id="mpNextYear" aria-label="Next year">›</button>
+        </div>
+        <div class="mp-grid" id="mpGrid"></div>
+      </div>
     </div>
   </header>
 </div>
@@ -1556,12 +1624,13 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
         </div>
       </div>
       <div class="range" id="trendRange" role="group" aria-label="Chart period">
-        <button type="button" data-range="day">Day</button><button type="button" data-range="week">Week</button><button type="button" data-range="month">Month</button><button type="button" data-range="year">Year</button>
+        <button type="button" data-range="day">Daily</button><button type="button" data-range="week">Weekly</button><button type="button" data-range="month">Monthly</button><button type="button" data-range="year">Yearly</button>
       </div>
       <div class="trend-summary" id="trendSummary"></div>
-      <div class="trend-chart" id="trendChart" role="img" aria-label="Six-month income and expense chart">
+      <div class="trend-chart" id="trendChart" role="group" aria-label="Income and expense chart">
         <div class="chart-empty">Your cash-flow chart will appear once transactions are recorded.</div>
       </div>
+      <div id="trendDetail" aria-live="polite"></div>
       <div class="chart-footnote">Savings goal deposits and withdrawals remain separate from income and expense totals.</div>
     </div>
 
@@ -1940,9 +2009,92 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
 
   cancelEditBtn.addEventListener('click', resetForm);
 
+  // ---- Categories: built-in ones plus any you've typed on past entries ----
+  const categorySelect = document.getElementById('category');
+  const customCategory = document.getElementById('customCategory');
+  const CUSTOM_CATEGORY = '__custom__';
+
+  function toggleCustomCategory(){
+    const on = categorySelect.value === CUSTOM_CATEGORY;
+    customCategory.hidden = !on;
+    customCategory.required = on;
+    if (!on) customCategory.value = '';
+  }
+  categorySelect.addEventListener('change', () => {
+    toggleCustomCategory();
+    if (!customCategory.hidden) customCategory.focus();
+  });
+
+  function findCategory(name){
+    const low = String(name).toLowerCase();
+    return [...categorySelect.options].find(o => o.value !== CUSTOM_CATEGORY && o.value.toLowerCase() === low);
+  }
+  function addCategory(name){
+    if (!name || findCategory(name)) return;
+    categorySelect.add(new Option(name, name), categorySelect.options[categorySelect.options.length - 1]);
+  }
+  function setCategory(name){
+    addCategory(name);
+    const match = findCategory(name || 'Other');
+    categorySelect.value = match ? match.value : 'Other';
+    toggleCustomCategory();
+  }
+  function chosenCategory(){
+    if (categorySelect.value !== CUSTOM_CATEGORY) return categorySelect.value;
+    const typed = customCategory.value.trim();
+    const match = findCategory(typed);
+    return match ? match.value : typed;
+  }
+
+  // ---- Month picker: tap the month name to jump straight to any month ----
+  const monthPicker = document.getElementById('monthPicker');
+  let pickerYear = viewMonth.getFullYear();
+
+  function renderMonthPicker(){
+    document.getElementById('mpYear').textContent = pickerYear;
+    const used = new Set(transactions.map(t => String(t.date || '').slice(0,7)));
+    document.getElementById('mpGrid').innerHTML = Array.from({ length: 12 }, (_, i) => {
+      const d = new Date(pickerYear, i, 1);
+      const current = !showAll && monthKey(d) === monthKey(viewMonth);
+      return `<button type="button" data-month="${i}" class="${used.has(monthKey(d)) ? 'has-data' : ''}" aria-current="${current}">${d.toLocaleDateString(undefined, { month: 'short' })}</button>`;
+    }).join('');
+  }
+  function closeMonthPicker(){
+    monthPicker.hidden = true;
+    monthLabel.setAttribute('aria-expanded', 'false');
+  }
+  monthLabel.addEventListener('click', () => {
+    if (!monthPicker.hidden){ closeMonthPicker(); return; }
+    closeActionMenu();
+    pickerYear = viewMonth.getFullYear();
+    renderMonthPicker();
+    monthPicker.hidden = false;
+    monthLabel.setAttribute('aria-expanded', 'true');
+  });
+  monthPicker.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.id === 'mpPrevYear' || btn.id === 'mpNextYear'){
+      pickerYear += btn.id === 'mpNextYear' ? 1 : -1;
+      renderMonthPicker();
+      return;
+    }
+    viewMonth.setFullYear(pickerYear, Number(btn.dataset.month), 1);
+    showAll = false;
+    tableExpanded = false;
+    closeMonthPicker();
+    render();
+  });
+  document.addEventListener('click', (e) => {
+    if (!monthPicker.hidden && !monthPicker.contains(e.target) && e.target !== monthLabel) closeMonthPicker();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMonthPicker(); });
+
   function resetForm(){
     editingId = null;
     form.reset();
+    toggleCustomCategory();
     document.getElementById('date').value = todayLocal_();
     document.getElementById('account').value = 'Cash';
     selectedType = "Income";
@@ -2057,7 +2209,8 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
   function render(){
     allTimeBtn.classList.toggle('active-all', showAll);
     monthLabel.textContent = showAll ? "All time" :
-      viewMonth.toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+      viewMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    transactions.forEach(t => addCategory(t.category));
     const filterLabels = { Income: 'Income only', Expense: 'Expenses only', All: 'Income & expenses (no savings)', Savings: 'Savings only' };
     const baseTitle = showAll ? "All entries" : "This month's entries";
     tableTitle.textContent = activeFilter ? baseTitle : (showAll ? "All entries (income, expenses & savings)" : "This month's entries (income, expenses & savings)");
@@ -2541,7 +2694,7 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
     editingId = id;
     document.getElementById('date').value = t.date;
     document.getElementById('amount').value = t.amount;
-    document.getElementById('category').value = t.category;
+    setCategory(t.category);
     document.getElementById('description').value = t.description || "";
     document.getElementById('account').value = t.account || "Cash";
     selectedType = t.type;
@@ -2555,10 +2708,11 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!chosenCategory()){ customCategory.value = ''; customCategory.reportValidity(); return; }
     const payload = {
       date: document.getElementById('date').value,
       type: selectedType,
-      category: document.getElementById('category').value,
+      category: chosenCategory(),
       description: document.getElementById('description').value,
       amount: document.getElementById('amount').value,
       account: document.getElementById('account').value.trim() || "Cash"
@@ -3126,6 +3280,7 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
 
   // Android back button: close whatever is open before leaving the app.
   window.ledgerBack = function(){
+    if (!monthPicker.hidden){ closeMonthPicker(); return true; }
     if (actionMenu.classList.contains('open')){ closeActionMenu(); return true; }
     if (drawer.classList.contains('open')){ closeDrawer(); return true; }
     if (SCRIPT_URL && connectionOverlay.classList.contains('open')){ closeConnectionSettings_(); return true; }
@@ -3190,34 +3345,34 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
     return CURRENCY + Math.round(n).toLocaleString();
   }
 
-  function buildTrendSvg(monthData){
-    const width = 720, height = 260, left = 48, right = 700, top = 25, bottom = 204;
-    const plotHeight = bottom - top;
-    const maxValue = Math.max(1, ...monthData.map(m => Math.max(m.income, m.expense)));
-    const grid = [];
-    for (let i = 0; i <= 3; i++){
-      const y = top + (plotHeight / 3) * i;
-      const value = maxValue * (1 - i / 3);
-      grid.push(`<line class="grid-line" x1="${left}" y1="${y.toFixed(1)}" x2="${right}" y2="${y.toFixed(1)}" />`);
-      grid.push(`<text class="axis-label" x="${left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end">${escapeHtml(compactMoney(value))}</text>`);
-    }
-    const slot = (right - left) / monthData.length;
-    const barWidth = 23;
-    const bars = [];
-    const labels = [];
-    monthData.forEach((m, i) => {
-      const center = left + slot * i + slot / 2;
-      const incomeHeight = m.income > 0 ? Math.max(3, (m.income / maxValue) * plotHeight) : 0;
-      const expenseHeight = m.expense > 0 ? Math.max(3, (m.expense / maxValue) * plotHeight) : 0;
-      const incomeX = center - barWidth - 3;
-      const expenseX = center + 3;
-      const incomeY = bottom - incomeHeight;
-      const expenseY = bottom - expenseHeight;
-      bars.push(`<rect class="chart-bar income-bar" x="${incomeX.toFixed(1)}" y="${incomeY.toFixed(1)}" width="${barWidth}" height="${incomeHeight.toFixed(1)}" rx="5"><title>${escapeHtml(m.label)} income: ${escapeHtml(fmt(m.income))}</title></rect>`);
-      bars.push(`<rect class="chart-bar expense-bar" x="${expenseX.toFixed(1)}" y="${expenseY.toFixed(1)}" width="${barWidth}" height="${expenseHeight.toFixed(1)}" rx="5"><title>${escapeHtml(m.label)} expenses: ${escapeHtml(fmt(m.expense))}</title></rect>`);
-      labels.push(`<text class="month-label" x="${center.toFixed(1)}" y="232" text-anchor="middle">${escapeHtml(m.shortLabel)}</text>`);
-    });
-    return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Income and expense totals by month">${grid.join('')}${bars.join('')}${labels.join('')}</svg>`;
+  let trendSelected = null; // start date of the tapped bar
+
+  function buildTrendBars(data){
+    const max = Math.max(1, ...data.map(m => Math.max(m.income, m.expense)));
+    const h = v => v > 0 ? Math.max(3, v / max * 100) : 0;
+    return `<div class="tb-max">Tallest bar: ${escapeHtml(fmt(max))}. Tap a bar for details.</div><div class="tb">` + data.map(m =>
+      `<button type="button" class="tb-col" data-from="${m.from}" aria-pressed="${m.from === trendSelected}" aria-label="${escapeHtml(m.label)}: income ${escapeHtml(fmt(m.income))}, expenses ${escapeHtml(fmt(m.expense))}">
+        <span class="tb-bars"><i class="tb-in" style="height:${h(m.income)}%"></i><i class="tb-out" style="height:${h(m.expense)}%"></i></span>
+        <span class="tb-label">${escapeHtml(m.shortLabel)}</span>
+      </button>`).join('') + '</div>';
+  }
+
+  function renderTrendDetail(data){
+    const el = document.getElementById('trendDetail');
+    const m = data.find(d => d.from === trendSelected);
+    if (!m || !transactions.length){ el.innerHTML = ''; return; }
+    const rows = transactions.filter(t => {
+      const d = String(t.date || '').slice(0, 10);
+      return d >= m.from && d <= m.to && (t.type === 'Income' || t.type === 'Expense');
+    }).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    el.innerHTML = `<h4>${escapeHtml(m.label)}</h4>
+      <div class="td-totals">
+        <div><span>Income</span><strong class="income-text">${escapeHtml(fmt(m.income))}</strong></div>
+        <div><span>Expenses</span><strong class="expense-text">${escapeHtml(fmt(m.expense))}</strong></div>
+        <div><span>Net</span><strong>${escapeHtml(fmt(m.income - m.expense))}</strong></div>
+      </div>` + (rows.length ? '<ul>' + rows.slice(0, 8).map(t =>
+        `<li><span>${escapeHtml(t.description || t.category)}<small>${escapeHtml(String(t.date).slice(0, 10))}, ${escapeHtml(t.category)}</small></span><b class="${t.type === 'Income' ? 'income-text' : 'expense-text'}">${t.type === 'Income' ? '+' : '−'}${escapeHtml(fmt(Number(t.amount) || 0))}</b></li>`).join('') + '</ul>' +
+        (rows.length > 8 ? `<p>${rows.length - 8} more entries in this period.</p>` : '') : '<p>No income or expenses in this period.</p>');
   }
 
 
@@ -3272,6 +3427,15 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
     renderAnalytics();
   });
 
+  document.getElementById('trendChart').addEventListener('click', e => {
+    const col = e.target.closest('.tb-col');
+    if (!col) return;
+    trendSelected = col.dataset.from;
+    renderAnalytics();
+    const again = document.querySelector(`.tb-col[data-from="${trendSelected}"]`);
+    if (again) again.focus({ preventScroll: true });
+  });
+
   function renderAnalytics(){
     renderOverview();
     const trendEl = document.getElementById('trendChart');
@@ -3318,7 +3482,7 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
         if (t.type === 'Income') income += Number(t.amount) || 0;
         else if (t.type === 'Expense') expense += Number(t.amount) || 0;
       });
-      monthData.push({ label, shortLabel, income, expense });
+      monthData.push({ label, shortLabel, income, expense, from: a, to: z });
     }
     const span = count + ' ' + trendRange + 's';
     document.getElementById('trendSubtitle').textContent = 'Income vs. expenses, last ' + span;
@@ -3330,11 +3494,13 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
       <div class="trend-total"><span class="trend-total-label">Income, ${span}</span><span class="trend-total-value income-text">${fmt(trendIncome)}</span></div>
       <div class="trend-total"><span class="trend-total-label">Expenses, ${span}</span><span class="trend-total-value expense-text">${fmt(trendExpense)}</span></div>
       <div class="trend-total"><span class="trend-total-label">Net cash flow</span><span class="trend-total-value">${fmt(trendIncome - trendExpense)}</span></div>`;
+    if (!monthData.some(m => m.from === trendSelected)) trendSelected = monthData[monthData.length - 1].from;
     trendEl.innerHTML = transactions.length
-      ? buildTrendSvg(monthData)
+      ? buildTrendBars(monthData)
       : '<div class="chart-empty">Add your first income or expense to see your cash-flow trend.</div>';
     trendEl.setAttribute('aria-label', 'Cash flow chart ending ' + monthData[monthData.length - 1].label);
 
+    renderTrendDetail(monthData);
     const periodTx = currentPeriodTx();
     const periodContribs = currentPeriodContribs();
     let income = 0, expense = 0;
