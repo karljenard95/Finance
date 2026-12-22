@@ -1247,6 +1247,29 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
   .connection-actions-right button{flex:1;}
 }
 
+
+  /* compact layout */
+  .welcome-copy p,.stats .icon{display:none!important}
+  .ov>div:last-child{grid-column:span 2}
+  .stats>div>*{margin-top:0!important;margin-bottom:2px!important}
+  .app{padding-top:10px!important;padding-bottom:24px!important}
+  .app section,.app .card{margin-top:0;margin-bottom:10px!important}
+  .app .card{padding:12px!important;border-radius:12px}
+  .app .grid,.app .layout,.app .columns{gap:10px!important}
+  .welcome-strip{padding:12px 16px!important;min-height:0!important}
+  .welcome-orb,.welcome-kicker{display:none!important}
+  .welcome-strip h1{font-size:1.25rem!important;margin:0!important}
+  .stats{gap:8px!important}
+  .stats>div{padding:10px 12px!important;min-height:0!important}
+  .app h2{margin-top:0;margin-bottom:8px!important;font-size:1.05rem}
+  .app td,.app th{padding-top:6px!important;padding-bottom:6px!important}
+  .ov{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+  .ov>div{background:var(--card);color:var(--text);border:1px solid var(--rule);border-radius:12px;padding:10px 12px}
+  .ov span{display:block;font-size:.75rem;color:var(--text-soft)}
+  .ov strong{font-size:1.1rem}
+  .ov button{all:unset;cursor:pointer;text-decoration:underline;font-size:.75rem}
+  .ov button:focus-visible{outline:2px solid currentColor}
+  .ov progress{width:100%;height:6px}
 </style>
 </head>
 <body>
@@ -1484,6 +1507,7 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
 </div>
 
 <div class="app">
+  <div class="ov" id="overview" aria-label="Quick overview"></div>
   <section class="welcome-strip" aria-label="Dashboard overview">
     <div class="welcome-copy">
       <div class="welcome-kicker"><span class="welcome-dot"></span> YOUR MONEY, IN FOCUS</div>
@@ -3185,7 +3209,49 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
     return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Income and expense totals by month">${grid.join('')}${bars.join('')}${labels.join('')}</svg>`;
   }
 
+
+  // Quick overview: always about the real current month, whatever month is being browsed.
+  const budgetKey = 'ledger_budget_' + DATA_SCOPE_KEY;
+  function readBudget(){ try { return Number(localStorage.getItem(budgetKey)) || 0; } catch(err){ return 0; } }
+  function renderOverview(){
+    const today = todayLocal_(), month = today.slice(0,7), now = new Date();
+    const prev = monthKey(new Date(now.getFullYear(), now.getMonth()-1, 1));
+    let inc = 0, exp = 0, last = 0, todaySpent = 0, inAccounts = 0;
+    transactions.forEach(t => {
+      const a = Number(t.amount) || 0, m = String(t.date || '').slice(0,7);
+      inAccounts += t.type === 'Income' ? a : -a;
+      if (t.type === 'Expense'){
+        if (m === month) exp += a;
+        if (m === prev) last += a;
+        if (t.date === today) todaySpent += a;
+      } else if (m === month) inc += a;
+    });
+    const budget = readBudget();
+    const daysLeft = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate() - now.getDate() + 1;
+    const change = last ? Math.round((exp - last) / last * 100) : null;
+    const card = (label, value, extra) => `<div><span>${label}</span><strong>${value}</strong>${extra || ''}</div>`;
+    document.getElementById('overview').innerHTML =
+      card('Money in accounts', fmt(inAccounts)) +
+      card('Spent today', fmt(todaySpent)) +
+      card('Spent this month', fmt(exp), `<span>${change === null ? 'No spending last month' : Math.abs(change) + '% ' + (change > 0 ? 'more' : 'less') + ' than last month'}</span>`) +
+      card('Saved from income this month', inc ? Math.round((inc - exp) / inc * 100) + '%' : '—') +
+      card(budget && exp > budget ? 'Over budget by' : 'Budget left',
+        budget ? fmt(Math.abs(budget - exp)) : 'Not set',
+        (budget ? `<progress max="${budget}" value="${Math.min(exp, budget)}"></progress><span>${fmt(Math.max(0, budget - exp) / daysLeft)} a day</span>` : '') +
+        '<button type="button" id="setBudget">Set monthly budget</button>');
+  }
+  document.getElementById('overview').addEventListener('click', e => {
+    if (e.target.id !== 'setBudget') return;
+    const v = prompt('Monthly spending budget (0 to remove):', readBudget() || '');
+    if (v === null) return;
+    const n = Number(v.replace(/,/g,''));
+    if (!(n >= 0)) return showToast('Enter a number, like 15000.');
+    try { localStorage.setItem(budgetKey, n); } catch(err){}
+    renderOverview();
+  });
+
   function renderAnalytics(){
+    renderOverview();
     const trendEl = document.getElementById('trendChart');
     const trendSummaryEl = document.getElementById('trendSummary');
     const insightsEl = document.getElementById('insightsContent');
