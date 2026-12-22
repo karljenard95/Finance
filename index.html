@@ -1335,6 +1335,35 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
     .app .trend-total-value{font-size:1.05rem}
   }
   .grid-bottom{margin-top:1.4rem}
+  /* locked header */
+  html,body{overflow-x:clip}
+  .top-bar{background:var(--ink,#172943);backdrop-filter:none;padding-top:env(safe-area-inset-top,0px)}
+  :root[data-theme="dark"] .top-bar{background:#0f1b2d}
+  html{scroll-padding-top:8rem}
+  #status:not(.error){display:none}
+  .header-left{flex:1 1 0;min-width:0}
+  .header-meta{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;color:#fdfaf2;font-family:'Inter',sans-serif;white-space:nowrap}
+  .net-pill{display:flex;align-items:center;gap:5px;font-size:.68rem}
+  .net-pill b{font-weight:650}
+  .net-pill i{width:8px;height:8px;border-radius:50%;background:#f08080}
+  .net-pill[data-state="on"] i{background:#3ddc97}
+  .net-pill[data-state="wait"] i{background:#e9bd6b}
+  .header-meta #clock{margin:0;display:flex;flex-direction:column;align-items:flex-end;color:#fdfaf2}
+  #clockTime{font-size:.9rem}
+  #clockDate{font-size:.66rem;opacity:.75}
+  .app .welcome-strip{margin-top:.4rem;margin-bottom:.9rem}
+  .app .welcome-date{display:none}
+  .range button{min-width:0;padding-inline:2px}
+  @media (max-width:700px){
+    header{row-gap:.6rem;column-gap:.5rem}
+    header .header-meta{order:1}
+    header .month-nav{order:2}
+    header .header-left,header .brand{gap:.5rem}
+    header .brand{min-width:0}
+    header .brand h1{font-size:clamp(.88rem,4.3vw,1.1rem)}
+    header .brand .eyebrow{letter-spacing:.12em}
+  }
+  @media (max-width:360px){ header .brand-mark{display:none} }
   .custom-category{margin-top:8px}
   .custom-category[hidden]{display:none}
 </style>
@@ -1575,16 +1604,17 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
         <div class="mp-grid" id="mpGrid"></div>
       </div>
     </div>
+    <div class="header-meta">
+      <span class="net-pill" id="netPill" role="status" data-state="off"><i></i><b id="netText">Not connected</b></span>
+      <div id="clock"><strong id="clockTime"></strong><span id="clockDate"></span></div>
+    </div>
   </header>
 </div>
 <div id="status">
   <span id="statusText">Not connected yet — see setup instructions.</span>
-  <span class="status-sep">·</span>
-  <span id="clock" class="mono"></span>
 </div>
 
 <div class="app">
-  <div class="ov" id="overview" aria-label="Quick overview"></div>
   <section class="welcome-strip" aria-label="Dashboard overview">
     <div class="welcome-copy">
       <div class="welcome-kicker"><span class="welcome-dot"></span> YOUR MONEY, IN FOCUS</div>
@@ -1599,6 +1629,7 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
     <div class="welcome-orb welcome-orb-one"></div>
     <div class="welcome-orb welcome-orb-two"></div>
   </section>
+  <div class="ov" id="overview" aria-label="Quick overview"></div>
 
   <div class="grid">
     <div class="card card-overall" style="margin-top:1.4rem;">
@@ -2848,12 +2879,29 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
   }
 
   function tickClock(){
-    clockEl.textContent = new Date().toLocaleString(undefined, {
-      weekday:'short', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit'
-    });
+    const now = new Date();
+    document.getElementById('clockTime').textContent = now.toLocaleTimeString(undefined, { hour:'numeric', minute:'2-digit' });
+    document.getElementById('clockDate').textContent = now.toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric' });
   }
   tickClock();
   setInterval(tickClock, 1000);
+
+  // Header pill follows the sync messages and the device's connection.
+  function updateNetPill(){
+    const msg = statusTextEl.textContent;
+    let state = 'off', label = 'Not connected';
+    if (!navigator.onLine) label = 'Offline';
+    else if (/^Connected/.test(msg)){ state = 'on'; label = 'Online'; }
+    else if (/^Sync error/.test(msg)) label = 'Sync error';
+    else if (/syncing/i.test(msg)){ state = 'wait'; label = 'Syncing'; }
+    else if (SCRIPT_URL && !/^Not connected —/.test(msg)){ state = 'wait'; label = 'Connecting'; }
+    document.getElementById('netPill').dataset.state = state;
+    document.getElementById('netText').textContent = label;
+  }
+  new MutationObserver(updateNetPill).observe(statusTextEl, { childList: true, characterData: true, subtree: true });
+  window.addEventListener('online', () => { updateNetPill(); backgroundRefresh(); });
+  window.addEventListener('offline', updateNetPill);
+  updateNetPill();
 
   // Auto-refresh from the sheet every 2 minutes so the dashboard stays in
   // sync — but pause while the tab is in the background (no point burning
