@@ -1334,6 +1334,7 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
     .app .trend-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px}
     .app .trend-total-value{font-size:1.05rem}
   }
+  .grid-bottom{margin-top:1.4rem}
   .custom-category{margin-top:8px}
   .custom-category[hidden]{display:none}
 </style>
@@ -1654,7 +1655,38 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
       </div>
       <div class="bank-wrap" id="bankWrap"><div class="cat-empty">No entries yet — add income or expenses to see balances here.</div></div>
     </div>
+  </div>
 
+  <div class="savings-section">
+    <div class="savings-section-label"><span>Savings</span><div class="rule"></div></div>
+    <div class="card savings-card">
+      <div class="card-head">
+        <div class="title-group">
+          <span>Savings Goals</span>
+          <span class="subtitle" id="goalsCount">0 goals</span>
+        </div>
+        <div class="head-right-group" style="display:flex; align-items:center; gap:0.75rem;">
+          <span class="head-total mono" id="totalSavedHead">₱0.00</span>
+          <button type="button" class="btn-add-goal" id="addGoalBtn">＋ New Goal</button>
+        </div>
+      </div>
+
+      <div class="goals-wrap" id="goalsWrap">
+        <div class="cat-empty">No savings goals yet — add one below (e.g. Wedding, Travel).</div>
+      </div>
+
+      <div class="other-savings-block" id="otherSavingsBlock" style="display:none;">
+        <div class="other-savings-head">
+          <span class="dot"></span>
+          <span>Other Savings</span>
+          <span class="sub">— not tied to a specific goal</span>
+        </div>
+        <div class="goals-wrap other-wrap" id="otherWrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-bottom">
     <div class="card card-spending" style="margin-top:1.4rem;">
       <div class="card-head">Spending by category</div>
       <div class="cat-bars" id="catBars"><div class="cat-empty">No expenses for this period.</div></div>
@@ -1683,35 +1715,6 @@ footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
             <tr class="empty-row"><td colspan="4">Loading…</td></tr>
           </tbody>
         </table>
-      </div>
-    </div>
-  </div>
-
-  <div class="savings-section">
-    <div class="savings-section-label"><span>Savings</span><div class="rule"></div></div>
-    <div class="card savings-card">
-      <div class="card-head">
-        <div class="title-group">
-          <span>Savings Goals</span>
-          <span class="subtitle" id="goalsCount">0 goals</span>
-        </div>
-        <div class="head-right-group" style="display:flex; align-items:center; gap:0.75rem;">
-          <span class="head-total mono" id="totalSavedHead">₱0.00</span>
-          <button type="button" class="btn-add-goal" id="addGoalBtn">＋ New Goal</button>
-        </div>
-      </div>
-
-      <div class="goals-wrap" id="goalsWrap">
-        <div class="cat-empty">No savings goals yet — add one below (e.g. Wedding, Travel).</div>
-      </div>
-
-      <div class="other-savings-block" id="otherSavingsBlock" style="display:none;">
-        <div class="other-savings-head">
-          <span class="dot"></span>
-          <span>Other Savings</span>
-          <span class="sub">— not tied to a specific goal</span>
-        </div>
-        <div class="goals-wrap other-wrap" id="otherWrap"></div>
       </div>
     </div>
   </div>
