@@ -1,0 +1,43 @@
+LEDGER DASHBOARD — PORTABLE EDITION
+===================================
+
+PORTABILITY CHANGES
+- Removed the original owner's Google Apps Script URL from index.html.
+- Added a first-run Connection Settings dialog. Every person pastes their own deployed /exec URL.
+- Added a connection test before saving the endpoint.
+- Saved connection URL and display currency in that browser's local storage.
+- Added a currency selector (display symbol only; no currency conversion).
+- Namespaced local transaction cache and custom-account storage by Apps Script endpoint to prevent cached data from one sheet showing when switching to another endpoint in the same browser.
+- Added the complete Code.gs backend template to the package.
+- Added SETUP-GUIDE.md with instructions for creating a sheet, deploying Apps Script, connecting the dashboard, sharing it with other users, hosting on GitHub Pages, updating, and troubleshooting.
+- Updated service-worker cache version to v4.
+
+PRESERVED
+- Existing transaction add/edit/delete actions and forms.
+- Existing account management and account balance calculations.
+- Existing savings goal and contribution add/edit/delete flows.
+- Existing month navigation, all-time view, transaction search, filters, and pagination.
+- Original Google Sheets data model and Apps Script action names.
+- Existing six-month cash-flow chart, insights, CSV export, theme toggle, and responsive redesign.
+
+HOW EACH NEW USER CONNECTS
+1. Create their own Google Sheet.
+2. Paste the included Code.gs into Extensions > Apps Script.
+3. Deploy as a Web app (Execute as Me; Who has access Anyone for this static client).
+4. Copy the deployed /exec URL.
+5. Open the dashboard, click the gear button, paste the URL, select currency, and click Test & connect.
+
+IMPORTANT SECURITY LIMITATION
+The included Apps Script backend does not implement login or access control. An Anyone deployment exposes a callable endpoint, and anyone who obtains that endpoint URL may be able to read or change the connected sheet. Each person must use a separate sheet and deployment. Do not use this backend for highly sensitive information until server-side authentication/authorization is added. See SETUP-GUIDE.md.
+
+MIGRATING THE ORIGINAL OWNER
+The previous version hardcoded the owner's Apps Script URL in index.html. This portable release removes it. After deploying the new files, the original owner must open Connection Settings and paste their existing deployed URL once. Find it in Apps Script > Deploy > Manage deployments. The Google Sheet and Apps Script deployment do not need to be recreated.
+
+VERSION 5
+- Text from the sheet is escaped before display; typed text can no longer run as a sheet formula.
+- Optional ACCESS_KEY password for the backend.
+- Fixed: default date one day behind in the early morning (UTC).
+- Fixed: month arrows skipping months at month end.
+- Fixed: edit/remove doing nothing on newly added entries; failed saves now show a warning.
+- Fixed: negative amounts exported as text in CSV; hardcoded peso sign; "Add Income" shortcut.
+- Added Android app and automatic APK release workflow.

@@ -1,0 +1,51 @@
+plugins { id "com.android.application" }
+
+def buildNumber = (System.getenv("BUILD_NUMBER") ?: "1") as Integer
+
+// The web app at the repository root is the single source; copy it into the APK.
+def webDir = layout.buildDirectory.dir("web-assets")
+def copyWeb = tasks.register("copyWeb", Copy) {
+    from(rootProject.file("..")) {
+        include "index.html", "manifest.json", "*.png"
+    }
+    into webDir.map { it.dir("www") }
+}
+
+android {
+    namespace "io.github.karljenard95.ledger"
+    compileSdk 35
+    defaultConfig {
+        applicationId "io.github.karljenard95.ledger"
+        minSdk 24
+        targetSdk 35
+        versionCode buildNumber
+        versionName "1.0.${buildNumber}"
+    }
+    signingConfigs {
+        release {
+            def path = System.getenv("KEYSTORE_FILE")
+            if (path) {
+                storeFile file(path)
+                storeType "pkcs12"
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias "ledger"
+                keyPassword System.getenv("KEYSTORE_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release { signingConfig signingConfigs.release }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.assets.srcDir(webDir)
+}
+
+tasks.named("preBuild") { dependsOn copyWeb }
+
+dependencies {
+    implementation "androidx.core:core:1.13.1"
+    implementation "androidx.webkit:webkit:1.12.1"
+}

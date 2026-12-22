@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Ledger — Personal Finance Dashboard</title>
+<title>Ledger — Personal Finance</title>
 
 <!-- PWA setup -->
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#16233a">
-<meta name="description" content="Track your income, expenses and savings goals — backed live by Google Sheets.">
+<meta name="theme-color" content="#152641">
+<meta name="description" content="A modern personal finance dashboard for income, expenses, accounts, and savings goals.">
 <link rel="icon" type="image/png" href="./favicon.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -888,12 +888,415 @@
   }
   .drawer .row{ grid-template-columns:1fr; }
   .drawer form{ padding:0; }
+
+
+/* ================================================================
+   LEDGER REFRESH — modern responsive finance workspace
+   Original IDs, form controls, and existing workflows are retained.
+   ================================================================ */
+:root{
+  --ink:#172943;
+  --ink-2:#263d5d;
+  --paper:#f4f7fb;
+  --paper-2:#f8fafd;
+  --card:#ffffff;
+  --rule:#e3eaf2;
+  --rule-soft:#edf1f6;
+  --text:#182638;
+  --text-soft:#607086;
+  --text-dim:#8795a8;
+  --income:#0d9872;
+  --income-soft:rgba(13,152,114,.10);
+  --expense:#dc5a5a;
+  --expense-soft:rgba(220,90,90,.10);
+  --gold:#d4a64c;
+  --gold-2:#a77b27;
+  --gold-soft:rgba(212,166,76,.14);
+  --radius:18px;
+  --radius-sm:12px;
+  --shadow-card:0 10px 32px -22px rgba(29,52,83,.24), 0 1px 2px rgba(28,48,74,.04);
+}
+html{scroll-padding-top:94px;}
+body{
+  color:var(--text);
+  background:
+    radial-gradient(circle at 7% 9%, rgba(68,126,190,.055), transparent 27rem),
+    radial-gradient(circle at 94% 24%, rgba(212,166,76,.055), transparent 24rem),
+    var(--paper);
+  font-family:'Inter',system-ui,sans-serif;
+}
+.top-bar{
+  position:sticky; top:0; z-index:100;
+  background:rgba(20,38,62,.96);
+  border-bottom:1px solid rgba(255,255,255,.10);
+  box-shadow:0 10px 30px -22px rgba(8,20,38,.75);
+  backdrop-filter:blur(18px);
+}
+header{max-width:1600px; padding-top:.82rem; padding-bottom:.82rem; gap:1.1rem;}
+.brand-mark{border-radius:13px; box-shadow:0 8px 22px -10px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.12);}
+.brand .eyebrow{color:#d7b46b; letter-spacing:.18em;}
+.brand h1{font-family:'Inter',sans-serif; font-weight:750; letter-spacing:-.045em; font-size:1.28rem;}
+.hamburger-btn{border-radius:12px; width:42px; height:42px;}
+.month-nav{gap:.3rem; padding:.26rem; border-radius:14px; background:rgba(255,255,255,.075);}
+.month-nav button{border-radius:10px; width:2.15rem; height:2.15rem;}
+.month-nav .label{font-family:'Inter',sans-serif; font-weight:650; letter-spacing:-.01em;}
+#allTime{border-radius:9px; padding:0 .75rem!important;}
+.theme-toggle{font-size:1rem!important; color:#f5f7fb!important; width:2.15rem!important; height:2.15rem!important; border:1px solid rgba(255,255,255,.12)!important; background:rgba(255,255,255,.07)!important; border-radius:10px!important;}
+.theme-toggle:hover{background:rgba(255,255,255,.15)!important;}
+#status{max-width:1600px; padding-top:.68rem; padding-bottom:.2rem; font-family:'Inter',sans-serif; font-size:.72rem; color:var(--text-soft);}
+#status::before{width:7px;height:7px;box-shadow:0 0 0 4px rgba(13,152,114,.10);}
+#clock{font-size:.7rem;color:var(--text-dim);}
+.app{max-width:1600px; margin:0 auto; padding-top:.85rem; padding-bottom:3.5rem;}
+.welcome-strip{
+  position:relative; isolation:isolate; overflow:hidden;
+  min-height:190px; margin:.35rem 0 1.4rem; padding:1.8rem 2rem;
+  display:flex; align-items:center; justify-content:space-between; gap:1.5rem;
+  border-radius:24px; color:#f7f9fc;
+  background:linear-gradient(120deg,#152943 0%,#1e3a5c 58%,#294b70 100%);
+  box-shadow:0 22px 50px -34px rgba(14,33,58,.65);
+}
+.welcome-copy,.welcome-actions{position:relative;z-index:2;}
+.welcome-kicker{display:flex;align-items:center;gap:.55rem;color:#d9bb7b;font:600 .64rem 'Inter',sans-serif;letter-spacing:.18em;}
+.welcome-dot{width:7px;height:7px;border-radius:50%;background:#e1bd72;box-shadow:0 0 0 5px rgba(225,189,114,.12);}
+.welcome-strip h2{margin:.75rem 0 .35rem;font:700 clamp(1.55rem,3.2vw,2.35rem) 'Inter',sans-serif;letter-spacing:-.055em;color:#fff;}
+.welcome-strip h2 em{font-style:normal;color:#e4c27b;}
+.welcome-strip p{margin:0;color:rgba(237,243,251,.72);font-size:.88rem;line-height:1.6;}
+.welcome-period{margin-top:1.05rem;color:rgba(238,244,252,.58);font-size:.72rem;font-weight:600;letter-spacing:.025em;}
+.welcome-actions{display:flex;flex-direction:column;align-items:flex-end;gap:1rem;flex-shrink:0;}
+.welcome-date{color:rgba(242,246,252,.60);font-size:.73rem;font-weight:600;letter-spacing:.04em;}
+.primary-action{display:inline-flex;align-items:center;gap:.6rem;padding:.85rem 1.15rem;border:1px solid rgba(255,255,255,.25);border-radius:13px;background:#e4bd72;color:#1d2c42;font-size:.82rem;font-weight:750;box-shadow:0 12px 25px -17px rgba(0,0,0,.6);cursor:pointer;transition:transform .2s ease,box-shadow .2s ease,background .2s ease;}
+.primary-action span{font-size:1.15rem;line-height:1;}
+.primary-action:hover{transform:translateY(-2px);background:#f0cf8d;box-shadow:0 16px 28px -17px rgba(0,0,0,.7);}
+.welcome-orb{position:absolute;z-index:1;border:1px solid rgba(255,255,255,.07);border-radius:50%;pointer-events:none;}
+.welcome-orb-one{width:330px;height:330px;right:9%;top:-205px;background:radial-gradient(circle,rgba(255,255,255,.045),transparent 67%);}
+.welcome-orb-two{width:220px;height:220px;right:-45px;bottom:-160px;background:radial-gradient(circle,rgba(228,189,114,.11),transparent 68%);}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1.1rem;margin-top:0;align-items:stretch;}
+.grid > div{min-width:0;margin-top:0!important;}
+.card{border:1px solid rgba(222,231,241,.95);border-radius:18px;background:var(--card);box-shadow:var(--shadow-card);transition:box-shadow .22s ease,transform .22s ease,border-color .22s ease;animation:cardRise .55s cubic-bezier(.2,.7,.2,1) both;}
+.card:hover{box-shadow:0 18px 38px -27px rgba(29,52,83,.33),0 2px 5px rgba(28,48,74,.04);}
+@keyframes cardRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.grid > .card:nth-child(2){animation-delay:.04s}.grid > .card:nth-child(3){animation-delay:.08s}.grid > .card:nth-child(4){animation-delay:.12s}.grid > .card:nth-child(5){animation-delay:.16s}.grid > .card:nth-child(6){animation-delay:.2s}
+.card-overall{grid-column:1/-1;}
+.card-trend{grid-column:span 8;}
+.card-insights{grid-column:span 4;}
+.card-bankbal{grid-column:span 7;}
+.card-spending{grid-column:span 5;}
+.card-entries{grid-column:1/-1;}
+.card-head{padding:1.05rem 1.25rem;border-bottom:1px solid var(--rule-soft);font:700 .92rem 'Inter',sans-serif;letter-spacing:-.025em;color:var(--text);}
+.card-subtitle{display:block;margin-top:.3rem;color:var(--text-dim);font:500 .68rem 'Inter',sans-serif;letter-spacing:0;}
+.card-overall .card-head{padding-bottom:.8rem;}
+.stats{grid-template-columns:repeat(5,minmax(0,1fr));gap:.75rem;padding:1rem 1.15rem 1.15rem;}
+.stats > div{min-height:126px;gap:.52rem;padding:1rem 1.05rem;border:1px solid var(--rule-soft);border-radius:14px;background:linear-gradient(145deg,#fff,#f9fbfd);}
+.stats > div::before{left:0;top:14px;bottom:14px;width:3px;border-radius:0 4px 4px 0;}
+.stats .icon{width:31px;height:31px;border-radius:10px;font-size:.88rem;}
+.stats .label{font:650 .62rem 'Inter',sans-serif;letter-spacing:.08em;color:#8391a3;}
+.stats .value{font:750 clamp(1rem,1.6vw,1.4rem) 'Inter',sans-serif;letter-spacing:-.045em;}
+.stats .balance{background:linear-gradient(145deg,#fff9eb,#fffdf8);border-color:rgba(212,166,76,.3);}
+.stats > div.clickable::after{content:'Open entries ↗';font:600 .6rem 'Inter',sans-serif;letter-spacing:0;color:var(--text-dim);}
+.saved-breakdown{padding:.8rem 1.15rem 1.05rem;border-top:1px solid var(--rule-soft);}
+.saved-breakdown .item{border-radius:9px;background:#fbfcfe;border-color:var(--rule-soft);font-size:.72rem;}
+.trend-head{align-items:center;}
+.chart-legend{display:flex;align-items:center;gap:.9rem;color:var(--text-soft);font:600 .68rem 'Inter',sans-serif;}
+.chart-legend span{display:flex;align-items:center;gap:.38rem;white-space:nowrap;}
+.legend-dot{display:inline-block;width:8px;height:8px;border-radius:3px;}
+.income-dot{background:#0d9872}.expense-dot{background:#dc5a5a}
+.trend-summary{display:flex;gap:1.6rem;flex-wrap:wrap;padding:.9rem 1.25rem .1rem;}
+.trend-total{display:flex;flex-direction:column;gap:.22rem;}
+.trend-total-label{color:var(--text-dim);font-size:.62rem;font-weight:650;letter-spacing:.06em;text-transform:uppercase;}
+.trend-total-value{color:var(--text);font-size:.91rem;font-weight:750;letter-spacing:-.025em;}
+.trend-total-value.income-text{color:var(--income)}.trend-total-value.expense-text{color:var(--expense)}
+.trend-chart{padding:.25rem .8rem .45rem;min-height:220px;}
+.trend-chart svg{display:block;width:100%;height:auto;overflow:visible;}
+.trend-chart .grid-line{stroke:#e9eef4;stroke-width:1;stroke-dasharray:3 5;}
+.trend-chart .axis-label{fill:#92a0b1;font:11px 'Inter',sans-serif;}
+.trend-chart .month-label{fill:#63748a;font:600 11px 'Inter',sans-serif;}
+.trend-chart .chart-bar{transform-box:fill-box;transform-origin:center bottom;animation:barRise .75s cubic-bezier(.2,.7,.2,1) both;}
+.trend-chart .income-bar{fill:#13a27b}.trend-chart .expense-bar{fill:#e36a6a}
+@keyframes barRise{from{transform:scaleY(.05);opacity:.35}to{transform:scaleY(1);opacity:1}}
+.chart-footnote{padding:.2rem 1.25rem 1rem;color:var(--text-dim);font-size:.66rem;line-height:1.5;}
+.chart-empty{min-height:170px;display:flex;align-items:center;justify-content:center;padding:1.5rem;color:var(--text-dim);font-size:.78rem;text-align:center;}
+.card-insights .card-head{display:flex;align-items:center;justify-content:space-between;}
+.insight-spark{display:grid;place-items:center;width:31px;height:31px;border-radius:10px;background:var(--gold-soft);color:var(--gold-2);font-size:1rem;}
+.insights-content{padding:1rem 1.1rem 1.15rem;}
+.insight-highlight{padding:1rem 1rem .95rem;border-radius:13px;background:linear-gradient(130deg,#eef8f4,#f6fbf8);border:1px solid #dcefe7;}
+.insight-highlight.negative{background:linear-gradient(130deg,#fff2f0,#fff8f6);border-color:#f6dfdb;}
+.insight-eyebrow{color:#6c8f83;font-size:.59rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase;}
+.insight-highlight.negative .insight-eyebrow{color:#bd7770;}
+.insight-headline{margin-top:.45rem;color:#17684f;font-size:.98rem;font-weight:800;letter-spacing:-.035em;line-height:1.35;}
+.insight-highlight.negative .insight-headline{color:#b64b43;}
+.insight-sub{margin-top:.32rem;color:#688174;font-size:.7rem;line-height:1.5;}
+.insight-highlight.negative .insight-sub{color:#9c716c;}
+.insight-metrics{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.75rem;}
+.insight-metric{min-width:0;padding:.75rem .75rem .7rem;border:1px solid var(--rule-soft);border-radius:11px;background:#fbfcfe;}
+.insight-metric-label{display:block;color:var(--text-dim);font-size:.59rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
+.insight-metric-value{display:block;margin-top:.32rem;color:var(--text);font-size:.9rem;font-weight:800;letter-spacing:-.03em;overflow-wrap:anywhere;}
+.insight-metric-value.small{font-size:.78rem;}
+.goal-progress-mini{margin-top:.85rem;padding-top:.8rem;border-top:1px solid var(--rule-soft);}
+.goal-progress-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;color:var(--text-soft);font-size:.67rem;font-weight:650;}
+.goal-progress-head strong{color:var(--text);font-size:.7rem;}
+.goal-progress-track{height:7px;margin-top:.5rem;border-radius:99px;background:#edf1f5;overflow:hidden;}
+.goal-progress-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#d5a44a,#efc979);transition:width .7s cubic-bezier(.2,.7,.2,1);}
+.bank-wrap{padding:1.1rem;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:.7rem;}
+.bank-card{border-radius:13px;background:linear-gradient(145deg,#fbfcfe,#f7f9fc);border-color:var(--rule-soft);}
+.bank-card .bank-name{font:650 .62rem 'Inter',sans-serif;letter-spacing:.06em;color:#8291a5;}
+.bank-card .bank-balance{font:750 1.18rem 'Inter',sans-serif;letter-spacing:-.04em;}
+.bank-card-toggle{padding:.95rem 1rem;gap:.55rem;}
+.cat-bars{padding:1.1rem 1.2rem;}
+.cat-row{margin-bottom:1rem;}
+.cat-row .meta{font-size:.77rem;font-weight:600;}
+.cat-row .track{height:8px;background:#edf1f6;}
+.cat-row .fill{background:linear-gradient(90deg,#d1a34f,#edc878);border-radius:99px;}
+.ledger-head{gap:.75rem;}
+.ledger-head-actions{display:flex;align-items:center;gap:.55rem;}
+.export-btn{padding:.48rem .72rem;border:1px solid var(--rule);border-radius:9px;background:#f9fbfd;color:var(--ink-2);font:700 .68rem 'Inter',sans-serif;cursor:pointer;transition:all .18s ease;white-space:nowrap;}
+.export-btn:hover{background:#edf4fb;border-color:#cbd9e8;transform:translateY(-1px);}
+.table-wrap{border-left:0;}
+thead th{background:#f8fafd;color:#8392a5;border-bottom:1px solid var(--rule);font:700 .61rem 'Inter',sans-serif;letter-spacing:.08em;}
+tbody td{font-size:.8rem;padding:.82rem .9rem;border-bottom:1px solid #eff2f6;}
+tbody tr:hover{background:#f8fbff;}
+td.desc-cat .cat{font:700 .58rem 'Inter',sans-serif;border-radius:6px;background:#f2f5f8;border-color:#e5ebf1;}
+td.desc-cat .cat.acc{background:#edf3fa;border-color:#dce6f1;color:#47617e;}
+td.amount{font-size:.78rem;}
+.row-actions button{font:650 .65rem 'Inter',sans-serif;}
+.table-view-more{font:700 .7rem 'Inter',sans-serif;}
+.saved-breakdown .item .dot{background:#d3a34d;}
+.savings-section{margin-top:1.65rem;}
+.savings-section-label{margin-bottom:.75rem;}
+.savings-section-label span{font:750 .65rem 'Inter',sans-serif;letter-spacing:.16em;color:#a77b27;}
+.savings-card{border-radius:19px;border-color:var(--rule);box-shadow:var(--shadow-card);}
+.savings-card .card-head{background:linear-gradient(120deg,#172943,#294665);border-bottom:0;padding:1.15rem 1.3rem;}
+.savings-card .card-head span:first-child{font:750 1.03rem 'Inter',sans-serif;letter-spacing:-.03em;}
+.savings-card .head-total{border-radius:10px;font-size:.8rem;}
+.goal-card{border-radius:15px;border-color:var(--rule-soft);box-shadow:0 7px 20px -17px rgba(29,52,83,.4);}
+.goal-card .goal-name{font:750 1rem 'Inter',sans-serif;letter-spacing:-.025em;}
+.goal-card .goal-saved{font:800 1.35rem 'Inter',sans-serif;letter-spacing:-.04em;}
+.goal-card .goal-date{font:600 .64rem 'Inter',sans-serif;}
+.goal-card .track{height:8px;}
+.goal-quick-actions button{border-radius:9px;}
+.btn-add-goal{border-radius:9px;font:700 .7rem 'Inter',sans-serif;}
+footer{padding:2rem 1rem 1rem;font:600 .63rem 'Inter',sans-serif;color:#93a0b1;}
+.app-toast{position:fixed;right:1.25rem;bottom:1.25rem;z-index:1200;max-width:min(360px,calc(100vw - 2rem));padding:.85rem 1rem;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:#172943;color:#fff;box-shadow:0 18px 38px -18px rgba(13,28,48,.65);font-size:.78rem;font-weight:650;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .22s ease,transform .22s ease;}
+.app-toast.show{opacity:1;transform:translateY(0);}
+
+/* Dark appearance is optional and persisted locally on this device. */
+:root[data-theme="dark"]{
+  --paper:#0d1624;--paper-2:#131f30;--card:#172437;--rule:#2a3a50;--rule-soft:#24344a;
+  --text:#e7edf6;--text-soft:#a8b6c8;--text-dim:#8393a8;
+  --income:#4bd0a3;--income-soft:rgba(75,208,163,.12);--expense:#ff8585;--expense-soft:rgba(255,133,133,.12);
+  --gold:#e3ba69;--gold-2:#e3ba69;--gold-soft:rgba(227,186,105,.13);
+  --shadow-card:0 12px 34px -24px rgba(0,0,0,.8),0 1px 2px rgba(0,0,0,.22);
+}
+:root[data-theme="dark"] body{background:radial-gradient(circle at 8% 9%,rgba(68,126,190,.08),transparent 27rem),var(--paper);}
+:root[data-theme="dark"] .card{border-color:#293b52;}
+:root[data-theme="dark"] .card-head{color:var(--text);}
+:root[data-theme="dark"] .stats > div,:root[data-theme="dark"] .bank-card,:root[data-theme="dark"] .insight-metric,:root[data-theme="dark"] .saved-breakdown .item{background:linear-gradient(145deg,#19283d,#152236);border-color:#2a3a50;}
+:root[data-theme="dark"] .stats .balance{background:linear-gradient(145deg,rgba(212,166,76,.12),rgba(212,166,76,.06));}
+:root[data-theme="dark"] .stats .balance .value,:root[data-theme="dark"] .goal-card .goal-name,:root[data-theme="dark"] .goal-card .goal-saved,:root[data-theme="dark"] .bank-card .bank-balance,:root[data-theme="dark"] .other-savings-head span:nth-child(2){color:var(--text);}
+:root[data-theme="dark"] .stats .label,:root[data-theme="dark"] .bank-card .bank-name{color:#92a2b8;}
+:root[data-theme="dark"] .saved-breakdown .item{color:var(--text-soft);}
+:root[data-theme="dark"] .trend-chart .grid-line{stroke:#2b3a4e;}
+:root[data-theme="dark"] .trend-chart .axis-label{fill:#8192a8;}
+:root[data-theme="dark"] .trend-chart .month-label{fill:#b1bfd0;}
+:root[data-theme="dark"] .insight-highlight{background:linear-gradient(130deg,rgba(22,111,82,.20),rgba(19,71,61,.14));border-color:rgba(75,208,163,.18);}
+:root[data-theme="dark"] .insight-highlight.negative{background:linear-gradient(130deg,rgba(140,57,57,.2),rgba(83,38,44,.16));border-color:rgba(255,133,133,.18);}
+:root[data-theme="dark"] .insight-eyebrow,:root[data-theme="dark"] .insight-headline,:root[data-theme="dark"] .insight-sub{color:#8ed4b9;}
+:root[data-theme="dark"] .insight-highlight.negative .insight-eyebrow,:root[data-theme="dark"] .insight-highlight.negative .insight-headline,:root[data-theme="dark"] .insight-highlight.negative .insight-sub{color:#f0a09b;}
+:root[data-theme="dark"] .goal-progress-track,:root[data-theme="dark"] .cat-row .track{background:#26364b;}
+:root[data-theme="dark"] thead th{background:#19283c;color:#9aabc0;}
+:root[data-theme="dark"] tbody tr:hover{background:#1c2c42;}
+:root[data-theme="dark"] td.desc-cat .cat{background:#22334a;border-color:#344862;color:#b5c3d5;}
+:root[data-theme="dark"] td.desc-cat .cat.acc{background:#203651;border-color:#34516f;color:#c1d6ee;}
+:root[data-theme="dark"] .export-btn{background:#1f3047;border-color:#344861;color:#d8e4f2;}
+:root[data-theme="dark"] .export-btn:hover{background:#293d57;}
+:root[data-theme="dark"] input,:root[data-theme="dark"] select{background:#17263a;border-color:#34465d;color:#e7edf6;}
+:root[data-theme="dark"] input:focus,:root[data-theme="dark"] select:focus{background:#1b2d44;}
+:root[data-theme="dark"] .drawer{background:#111d2e;}
+:root[data-theme="dark"] .drawer-section-head span,:root[data-theme="dark"] label{color:#92a2b8;}
+:root[data-theme="dark"] .acct-mgr-row,:root[data-theme="dark"] .mini-form{background:#17263a;border-color:#2b3d53;}
+:root[data-theme="dark"] .acct-mgr-name{color:#e7edf6!important;}
+:root[data-theme="dark"] .goal-card{background:#19283d;border-color:#2b3d53;}
+:root[data-theme="dark"] .goal-card .goal-target{color:#91a3b8;}
+:root[data-theme="dark"] .table-search{background:#142237;border-color:#293b52;}
+:root[data-theme="dark"] .table-search input{background:#1a2a40;color:#e7edf6;border-color:#354861;}
+:root[data-theme="dark"] .savings-card .card-head{background:linear-gradient(120deg,#101d30,#1c3552);}
+:root[data-theme="dark"] .other-savings-block,:root[data-theme="dark"] .contrib-list{border-color:#304158;}
+:root[data-theme="dark"] .app-toast{background:#e6edf7;color:#172943;}
+
+@media(max-width:1120px){
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .card-trend{grid-column:span 7;}.card-insights{grid-column:span 5;}
+  .card-bankbal{grid-column:span 6;}.card-spending{grid-column:span 6;}
+}
+@media(max-width:820px){
+  header{align-items:flex-start;}
+  .grid{grid-template-columns:repeat(6,minmax(0,1fr));}
+  .card-overall,.card-trend,.card-insights,.card-bankbal,.card-spending,.card-entries{grid-column:1/-1;}
+  .card-insights .insights-content{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+  .card-insights .insight-highlight{grid-row:span 2;}
+  .card-insights .insight-metrics{margin-top:0;}
+  .card-insights .goal-progress-mini{grid-column:1/-1;margin-top:0;}
+}
+@media(max-width:640px){
+  header{padding-top:.7rem;padding-bottom:.7rem;}
+  .brand h1{font-size:1.08rem;}
+  .brand .eyebrow{font-size:.55rem;}
+  .month-nav{width:auto;max-width:100%;}
+  .month-nav .label{width:5.5rem;}
+  .app{padding-top:.55rem;}
+  .welcome-strip{min-height:0;padding:1.3rem 1.25rem;border-radius:19px;align-items:flex-start;}
+  .welcome-strip p{max-width:28rem;font-size:.78rem;}
+  .welcome-actions{gap:.7rem;}
+  .welcome-date{display:none;}
+  .primary-action{padding:.72rem .85rem;font-size:.73rem;white-space:nowrap;}
+  .welcome-orb-one{right:-100px;}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));padding:.8rem;gap:.55rem;}
+  .stats > div{min-height:112px;padding:.8rem;display:flex;align-items:flex-start;gap:.5rem;}
+  .stats .value{font-size:clamp(.96rem,4.5vw,1.18rem);white-space:normal;overflow-wrap:anywhere;}
+  .stats .label{font-size:.57rem;}
+  .stats .icon{width:28px;height:28px;}
+  .trend-summary{gap:1rem;padding:.8rem 1rem 0;}
+  .trend-chart{padding:.15rem .35rem .25rem;min-height:175px;}
+  .chart-footnote{padding-left:1rem;padding-right:1rem;}
+  .card-insights .insights-content{display:block;}
+  .card-insights .insight-metrics{margin-top:.7rem;}
+  .card-insights .goal-progress-mini{margin-top:.85rem;}
+  .bank-wrap{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .ledger-head{align-items:flex-start;}
+  .ledger-head-actions{gap:.35rem;}
+  .export-btn{padding:.43rem .55rem;font-size:.62rem;}
+  .card-head{padding:.9rem 1rem;}
+  .savings-card .card-head{padding:1rem;}
+}
+@media(max-width:430px){
+  header{gap:.6rem;}
+  .header-left{gap:.55rem;}
+  .brand{gap:.5rem;}
+  .brand-mark{width:34px;height:34px;}
+  .hamburger-btn{width:36px;height:36px;}
+  .month-nav{gap:.15rem;}
+  .month-nav button{width:1.8rem;min-width:1.8rem;height:1.8rem;}
+  .month-nav .label{width:4.4rem;font-size:.68rem;}
+  #allTime{padding:0 .45rem!important;font-size:.55rem!important;}
+  #refreshBtn,#themeToggle{font-size:.88rem!important;width:1.8rem!important;min-width:1.8rem!important;height:1.8rem!important;}
+  .welcome-strip{display:block;}
+  .welcome-actions{margin-top:1rem;flex-direction:row;align-items:center;justify-content:space-between;}
+  .welcome-date{display:block;font-size:.65rem;}
+  .stats{grid-template-columns:1fr 1fr;}
+  .stats > div{min-height:105px;}
+  .bank-wrap{grid-template-columns:1fr;}
+  .trend-head{align-items:flex-start;flex-direction:column;gap:.65rem;}
+  .trend-summary{justify-content:space-between;gap:.5rem;}
+  .trend-total-value{font-size:.8rem;}
+  .ledger-head{flex-wrap:wrap;}
+  .ledger-head-actions{width:100%;justify-content:flex-end;}
+  .card-overall .card-head{align-items:flex-start;}
+}
+@media(prefers-reduced-motion:reduce){
+  .card,.trend-chart .chart-bar,.goal-progress-track span{animation:none!important;transition:none!important;}
+}
+
+
+/* ---- First-run connection setup / portable per-user configuration ---- */
+.connection-overlay{
+  position:fixed; inset:0; z-index:3000; display:none; align-items:center; justify-content:center;
+  padding:1rem; background:rgba(9,18,31,.68); backdrop-filter:blur(8px);
+}
+.connection-overlay.open{display:flex; animation:connectionFade .18s ease both;}
+@keyframes connectionFade{from{opacity:0}to{opacity:1}}
+.connection-panel{
+  width:min(100%,520px); max-height:min(92dvh,760px); overflow:auto;
+  border:1px solid var(--rule); border-radius:22px; background:var(--card);
+  box-shadow:0 30px 90px rgba(0,0,0,.32); padding:clamp(1.15rem,4vw,1.8rem);
+  animation:connectionRise .24s cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes connectionRise{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.connection-kicker{font:700 .64rem 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-2);}
+.connection-title{margin:.55rem 0 .35rem;color:var(--text);font:750 clamp(1.35rem,4vw,1.75rem) 'Inter',sans-serif;letter-spacing:-.045em;}
+.connection-description{margin:0 0 1.2rem;color:var(--text-soft);font-size:.83rem;line-height:1.65;}
+.connection-field{display:grid;gap:.45rem;margin:1rem 0;}
+.connection-field label{font-size:.74rem;font-weight:700;color:var(--text);}
+.connection-field input,.connection-field select{
+  width:100%; min-height:46px; padding:.7rem .8rem; border:1px solid var(--rule); border-radius:10px;
+  color:var(--text); background:var(--paper-2); outline:none; font:500 .82rem 'Inter',sans-serif;
+}
+.connection-field input:focus,.connection-field select:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft);}
+.connection-hint{font-size:.68rem;line-height:1.55;color:var(--text-dim);}
+.connection-security{
+  margin:1rem 0; padding:.8rem .9rem; border:1px solid rgba(184,134,59,.28); border-radius:11px;
+  background:var(--gold-soft); color:var(--text-soft); font-size:.7rem; line-height:1.6;
+}
+.connection-security strong{color:var(--text);}
+.connection-feedback{min-height:1.1rem;margin:.65rem 0;color:var(--text-soft);font-size:.72rem;line-height:1.5;}
+.connection-feedback.error{color:var(--expense);}
+.connection-feedback.success{color:var(--income);}
+.connection-actions{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-top:1rem;}
+.connection-actions-right{display:flex;gap:.55rem;margin-left:auto;}
+.connection-actions button{min-height:40px;padding:.65rem .9rem;border-radius:10px;cursor:pointer;font:700 .75rem 'Inter',sans-serif;}
+.connection-primary{border:1px solid var(--ink);background:var(--ink);color:#fff;box-shadow:0 8px 18px -12px rgba(22,35,58,.65);}
+.connection-primary:hover{filter:brightness(1.12);transform:translateY(-1px);}
+.connection-primary:disabled{opacity:.55;cursor:wait;transform:none;}
+.connection-secondary{border:1px solid var(--rule);background:var(--paper-2);color:var(--text-soft);}
+.connection-forget{border:0;background:transparent;color:var(--expense);padding-left:0!important;}
+.connection-settings-btn{font-size:1rem!important;color:#f5f7fb!important;width:2.15rem!important;height:2.15rem!important;min-width:2.15rem!important;border:1px solid rgba(255,255,255,.12)!important;background:rgba(255,255,255,.07)!important;border-radius:10px!important;cursor:pointer;}
+.connection-settings-btn:hover{background:rgba(255,255,255,.15)!important;}
+@media(max-width:430px){
+  #refreshBtn,#themeToggle,#connectionSettingsBtn{font-size:.88rem!important;width:1.8rem!important;min-width:1.8rem!important;height:1.8rem!important;}
+  .connection-panel{border-radius:17px;}
+  .connection-actions{align-items:stretch;}
+  .connection-actions-right{width:100%;}
+  .connection-actions-right button{flex:1;}
+}
+
 </style>
 </head>
 <body>
 
 <div class="drawer-overlay" id="drawerOverlay"></div>
 <div class="tx-modal-overlay" id="txModalOverlay"></div>
+<div class="app-toast" id="appToast" role="status" aria-live="polite"></div>
+
+<div class="connection-overlay" id="connectionOverlay" aria-hidden="true">
+  <section class="connection-panel" role="dialog" aria-modal="true" aria-labelledby="connectionTitle">
+    <div class="connection-kicker">LEDGER · PERSONAL SETUP</div>
+    <h2 class="connection-title" id="connectionTitle">Connect your own finance sheet.</h2>
+    <p class="connection-description">Connect this dashboard to a Google Sheet through your own Google Apps Script deployment. Your connection is saved only in this browser, so other people can use the same dashboard link with their own sheet.</p>
+    <div class="connection-field">
+      <label for="connectionUrl">Google Apps Script Web App URL</label>
+      <input id="connectionUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://script.google.com/macros/s/.../exec" spellcheck="false">
+      <div class="connection-hint">Paste the deployed URL ending in <strong>/exec</strong> — not the Apps Script editor URL and not a /dev test URL.</div>
+    </div>
+    <div class="connection-field">
+      <label for="connectionKey">Access key (optional)</label>
+      <input id="connectionKey" type="password" autocomplete="off" spellcheck="false">
+      <div class="connection-hint">Only needed if you set ACCESS_KEY in your Apps Script properties.</div>
+    </div>
+    <div class="connection-field">
+      <label for="connectionCurrency">Display currency</label>
+      <select id="connectionCurrency">
+        <option value="₱">PHP · Philippine peso (₱)</option>
+        <option value="$">USD · US dollar ($)</option>
+        <option value="€">EUR · Euro (€)</option>
+        <option value="£">GBP · British pound (£)</option>
+        <option value="¥">JPY/CNY · Yen / yuan (¥)</option>
+        <option value="S$">SGD · Singapore dollar (S$)</option>
+        <option value="A$">AUD · Australian dollar (A$)</option>
+        <option value="C$">CAD · Canadian dollar (C$)</option>
+        <option value="₹">INR · Indian rupee (₹)</option>
+      </select>
+      <div class="connection-hint">This changes the currency symbol shown on screen only. It does not convert amounts or change existing records.</div>
+    </div>
+    <div class="connection-security"><strong>Privacy reminder:</strong> each person should connect their own Google Sheet and Apps Script deployment. The supplied backend does not include user sign-in or access control. Anyone who obtains a deployed endpoint URL may be able to read or change the sheet connected to it.</div>
+    <div class="connection-feedback" id="connectionFeedback" role="status" aria-live="polite"></div>
+    <div class="connection-actions">
+      <button type="button" class="connection-forget" id="connectionForgetBtn">Forget connection</button>
+      <div class="connection-actions-right">
+        <button type="button" class="connection-secondary" id="connectionCancelBtn">Cancel</button>
+        <button type="button" class="connection-primary" id="connectionSaveBtn">Test &amp; connect</button>
+      </div>
+    </div>
+  </section>
+</div>
+
 <aside class="drawer" id="drawer" aria-label="Add entry menu">
   <div class="drawer-head">
     <span id="drawerTitle">New Transaction</span>
@@ -1069,6 +1472,8 @@
       <button id="nextMonth" aria-label="Next month">›</button>
       <button id="allTime" title="Show all entries">ALL</button>
       <button id="refreshBtn" title="Refresh from Google Sheet" aria-label="Refresh">⟳</button>
+      <button id="connectionSettingsBtn" class="connection-settings-btn" type="button" title="Connection settings" aria-label="Connection settings">⚙</button>
+      <button id="themeToggle" class="theme-toggle" type="button" title="Toggle theme" aria-label="Toggle dark mode">◐</button>
     </div>
   </header>
 </div>
@@ -1079,6 +1484,21 @@
 </div>
 
 <div class="app">
+  <section class="welcome-strip" aria-label="Dashboard overview">
+    <div class="welcome-copy">
+      <div class="welcome-kicker"><span class="welcome-dot"></span> YOUR MONEY, IN FOCUS</div>
+      <h2>Make every peso <em>count.</em></h2>
+      <p>A clearer view of your cash flow, accounts, and savings progress.</p>
+      <div class="welcome-period" id="welcomePeriod">Your finance overview</div>
+    </div>
+    <div class="welcome-actions">
+      <div class="welcome-date" id="welcomeDate"></div>
+      <button type="button" class="primary-action" id="quickAddBtn"><span>＋</span> Add transaction</button>
+    </div>
+    <div class="welcome-orb welcome-orb-one"></div>
+    <div class="welcome-orb welcome-orb-two"></div>
+  </section>
+
   <div class="grid">
     <div class="card card-overall" style="margin-top:1.4rem;">
       <div class="card-head">Overall Summary <span style="font-family:'JetBrains Mono',monospace;font-size:0.62rem;font-weight:500;letter-spacing:0.08em;color:var(--text-dim);text-transform:uppercase;">All transactions + savings</span></div>
@@ -1090,6 +1510,37 @@
         <div class="bankbal clickable" data-filter="bank" role="button" tabindex="0" aria-label="View bank and personal balances"><span class="icon">🏦</span><span class="label">Bank/Personal Balance</span><span class="value mono" id="totalBankBalance">₱0.00</span></div>
       </div>
       <div class="saved-breakdown" id="savedBreakdown"></div>
+    </div>
+
+    <div class="card card-trend">
+      <div class="card-head trend-head">
+        <div>
+          <span>Cash flow trend</span>
+          <span class="card-subtitle">Income vs. expenses · last six months</span>
+        </div>
+        <div class="chart-legend" aria-label="Chart legend">
+          <span><i class="legend-dot income-dot"></i>Income</span>
+          <span><i class="legend-dot expense-dot"></i>Expenses</span>
+        </div>
+      </div>
+      <div class="trend-summary" id="trendSummary"></div>
+      <div class="trend-chart" id="trendChart" role="img" aria-label="Six-month income and expense chart">
+        <div class="chart-empty">Your cash-flow chart will appear once transactions are recorded.</div>
+      </div>
+      <div class="chart-footnote">Savings goal deposits and withdrawals remain separate from income and expense totals.</div>
+    </div>
+
+    <div class="card card-insights">
+      <div class="card-head">
+        <div>
+          <span>Money insights</span>
+          <span class="card-subtitle">A quick read of this period</span>
+        </div>
+        <span class="insight-spark" aria-hidden="true">✦</span>
+      </div>
+      <div class="insights-content" id="insightsContent">
+        <div class="chart-empty">Insights will appear when your data is loaded.</div>
+      </div>
     </div>
 
     <div class="card card-bankbal" style="margin-top:1.4rem;">
@@ -1106,9 +1557,10 @@
     </div>
 
     <div class="card card-entries" id="ledgerCard" style="margin-top:1.4rem;">
-      <div class="card-head">
+      <div class="card-head ledger-head">
         <span id="tableTitle">All Entries</span>
-        <span style="display:flex; align-items:center; gap:0.6rem;">
+        <span class="ledger-head-actions">
+          <button type="button" class="export-btn" id="exportCsvBtn" title="Download all transactions and savings entries as CSV">↓ Export CSV</button>
           <span id="filterChipWrap"></span>
           <button type="button" class="tx-modal-close" id="txModalClose" aria-label="Close">✕</button>
         </span>
@@ -1164,16 +1616,34 @@
 </div>
 
 <script>
-  // ------------------------------------------------------------------
-  // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE (Deploy > New deployment)
-  // ------------------------------------------------------------------
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyHgjIXzjfGtajVzvjBT62k762OrhD-bFml95lxB_0pXrso50DEAo5H2c9MbNSt1OSs/exec";
-  const CURRENCY = "₱"; // change to "$", "€", etc.
+  // Each person connects their own Google Apps Script deployment from the
+  // Settings button. The URL is stored in this browser, never hardcoded here.
+  const APP_CONFIG_KEY = 'ledger_connection_config_v1';
+  function readAppConfig_(){
+    try { return JSON.parse(localStorage.getItem(APP_CONFIG_KEY) || '{}') || {}; }
+    catch(err){ return {}; }
+  }
+  const initialAppConfig = readAppConfig_();
+  let SCRIPT_URL = initialAppConfig.url || '';
+  let CURRENCY = initialAppConfig.currency || '₱';
+  const ACCESS_KEY = initialAppConfig.key || '';
+  function makeDataScopeKey_(value){
+    const input = String(value || 'unconfigured');
+    let hash = 2166136261;
+    for (let i = 0; i < input.length; i++) hash = Math.imul(hash ^ input.charCodeAt(i), 16777619);
+    return (hash >>> 0).toString(36);
+  }
+  const DATA_SCOPE_KEY = makeDataScopeKey_(SCRIPT_URL || 'unconfigured');
 
   let selectedType = "Income";
   let transactions = [];
   let editingId = null;
   let viewMonth = new Date();
+  viewMonth.setDate(1); // avoids skipping months on the 29th-31st
+  function todayLocal_(){
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
   let showAll = false;
   let activeFilter = null; // null | 'Income' | 'Expense' | 'All' | 'Savings'
   let tableExpanded = false; // when viewing a single month, entries are capped at TABLE_PAGE_SIZE until this is toggled on
@@ -1194,7 +1664,7 @@
   // slow. Instead: paint instantly from whatever we last saw locally,
   // then silently refresh from the sheet in the background and patch
   // the UI in place once fresh data arrives.
-  const LOCAL_CACHE_KEY = "ledger_cache_v1";
+  const LOCAL_CACHE_KEY = "ledger_cache_v1_" + DATA_SCOPE_KEY;
 
   function readLocalCache_(){
     try{
@@ -1404,8 +1874,8 @@
     [...contribToggle.children].forEach(b => b.classList.toggle('active', b === btn));
   });
 
-  document.getElementById('date').valueAsDate = new Date();
-  document.getElementById('contribDate').valueAsDate = new Date();
+  document.getElementById('date').value = todayLocal_();
+  document.getElementById('contribDate').value = todayLocal_();
 
   typeToggle.addEventListener('click', (e) => {
     const btn = e.target.closest('button');
@@ -1438,7 +1908,7 @@
   function resetForm(){
     editingId = null;
     form.reset();
-    document.getElementById('date').valueAsDate = new Date();
+    document.getElementById('date').value = todayLocal_();
     document.getElementById('account').value = 'Cash';
     selectedType = "Income";
     [...typeToggle.children].forEach(b => b.classList.toggle('active', b.dataset.type === "Income"));
@@ -1623,21 +2093,21 @@
         if (item.kind === 'tx'){
           const t = item.node;
           rowsHtml.push(`<tr>
-            <td class="mono">${t.date}</td>
-            <td class="desc-cat"><span class="cat">${t.category}</span> <span class="cat acc">${t.account || 'Cash'}</span><br>${t.description || ""}</td>
-            <td class="amount ${t.type}">${t.type === "Expense" ? "-" : "+"}${fmt(item.amt)}</td>
+            <td class="mono">${escapeHtml(t.date)}</td>
+            <td class="desc-cat"><span class="cat">${escapeHtml(t.category)}</span> <span class="cat acc">${escapeHtml(t.account || 'Cash')}</span><br>${escapeHtml(t.description || "")}</td>
+            <td class="amount ${escapeHtml(t.type)}">${t.type === "Expense" ? "-" : "+"}${fmt(item.amt)}</td>
             <td class="row-actions">
-              <button class="edit" data-kind="tx" data-id="${t.id}">edit</button><button class="del" data-kind="tx" data-id="${t.id}">remove</button>
+              <button class="edit" data-kind="tx" data-id="${escapeHtml(t.id)}">edit</button><button class="del" data-kind="tx" data-id="${escapeHtml(t.id)}">remove</button>
             </td></tr>`);
         } else {
           const c = item.node;
           const isWithdraw = c.type === "Withdraw";
           rowsHtml.push(`<tr>
-            <td class="mono">${c.date}</td>
-            <td class="desc-cat"><span class="cat">Savings · ${goalName(c.goalId)}</span><br>${c.note || (isWithdraw ? "Withdraw" : "Deposit")}</td>
+            <td class="mono">${escapeHtml(c.date)}</td>
+            <td class="desc-cat"><span class="cat">Savings · ${escapeHtml(goalName(c.goalId))}</span><br>${escapeHtml(c.note || (isWithdraw ? "Withdraw" : "Deposit"))}</td>
             <td class="amount ${isWithdraw ? "Expense" : "Income"}">${isWithdraw ? "-" : "+"}${fmt(item.amt)}</td>
             <td class="row-actions">
-              <button class="edit" data-kind="contrib" data-id="${c.id}">edit</button><button class="del" data-kind="contrib" data-id="${c.id}">remove</button>
+              <button class="edit" data-kind="contrib" data-id="${escapeHtml(c.id)}">edit</button><button class="del" data-kind="contrib" data-id="${escapeHtml(c.id)}">remove</button>
             </td></tr>`);
         }
       }
@@ -1704,7 +2174,7 @@
   // the built-ins; CUSTOM_ACCOUNTS_KEY holds any you add yourself from the
   // "Manage Accounts" menu item, persisted in this browser.
   const KNOWN_ACCOUNTS = ['Cash', 'BDO', 'BPI', 'MARI', 'UB'];
-  const CUSTOM_ACCOUNTS_KEY = 'ledger_custom_accounts';
+  const CUSTOM_ACCOUNTS_KEY = 'ledger_custom_accounts_' + DATA_SCOPE_KEY;
 
   function loadCustomAccounts(){
     try{
@@ -1782,9 +2252,9 @@
       const restAcc = accTx.slice(6);
       const rowHtmlAcc = t => `
             <div class="bank-tx-row">
-              <span class="bank-tx-date mono">${t.date}</span>
-              <span class="bank-tx-desc">${t.description ? t.description : t.category}</span>
-              <span class="bank-tx-amt ${t.type}">${t.type === 'Expense' ? '−' : '+'}${fmt(t.amount)}</span>
+              <span class="bank-tx-date mono">${escapeHtml(t.date)}</span>
+              <span class="bank-tx-desc">${escapeHtml(t.description ? t.description : t.category)}</span>
+              <span class="bank-tx-amt ${escapeHtml(t.type)}">${t.type === 'Expense' ? '−' : '+'}${fmt(t.amount)}</span>
             </div>`;
       const rowsHtml = shown.length === 0
         ? `<div class="bank-tx-empty">No entries on this account yet.</div>`
@@ -1796,8 +2266,8 @@
 
       return `
       <div class="bank-card ${bal < 0 ? 'negative' : ''}">
-        <button type="button" class="bank-card-toggle" data-acc="${acc}">
-          <span class="bank-name">${acc === 'Cash' ? 'Cash on hand' : acc}</span>
+        <button type="button" class="bank-card-toggle" data-acc="${escapeHtml(acc)}">
+          <span class="bank-name">${escapeHtml(acc === 'Cash' ? 'Cash on hand' : acc)}</span>
           <span class="bank-balance mono">${fmt(bal)}</span>
         </button>
         <div class="bank-tx-list">${rowsHtml}</div>
@@ -1837,7 +2307,7 @@
     if (!select) return;
     const prev = select.value;
     select.innerHTML = getAllAccountNames()
-      .map(a => `<option value="${a}">${a === 'Cash' ? 'Cash on hand' : a}</option>`)
+      .map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a === 'Cash' ? 'Cash on hand' : a)}</option>`)
       .join("") + `<option value="${ADD_NEW_ACCOUNT_VALUE}">＋ Add new account…</option>`;
     if (prev && [...select.options].some(o => o.value === prev)) select.value = prev;
     else select.value = 'Cash';
@@ -1876,10 +2346,10 @@
       return `
         <div class="acct-mgr-row">
           <div class="acct-mgr-info">
-            <span class="acct-mgr-name">${name === 'Cash' ? 'Cash on hand' : name}</span>
+            <span class="acct-mgr-name">${escapeHtml(name === 'Cash' ? 'Cash on hand' : name)}</span>
             <span class="acct-mgr-bal ${bal < 0 ? 'negative' : ''} mono">${fmt(bal)}</span>
           </div>
-          <button type="button" class="acct-mgr-del" data-name="${name}"
+          <button type="button" class="acct-mgr-del" data-name="${escapeHtml(name)}"
             title="${isCustom ? (canDelete ? 'Remove account' : 'Has transaction history — remove those first') : 'Built-in account'}"
             ${canDelete ? '' : 'disabled'}>✕</button>
         </div>`;
@@ -1939,8 +2409,8 @@
       const rest = catTx.slice(6);
       const rowHtml = t => `
             <div class="bank-tx-row">
-              <span class="bank-tx-date mono">${t.date}</span>
-              <span class="bank-tx-desc">${t.description ? t.description : t.category}</span>
+              <span class="bank-tx-date mono">${escapeHtml(t.date)}</span>
+              <span class="bank-tx-desc">${escapeHtml(t.description ? t.description : t.category)}</span>
               <span class="bank-tx-amt Expense">−${fmt(t.amount)}</span>
             </div>`;
       const rowsHtml = shown.length === 0
@@ -1952,8 +2422,8 @@
               : "");
 
       return `<div class="cat-row">
-        <button type="button" class="cat-row-toggle" data-cat="${cat}">
-          <div class="meta"><span>${cat}</span><span class="mono amt">${fmt(amt)} · ${pct}%</span></div>
+        <button type="button" class="cat-row-toggle" data-cat="${escapeHtml(cat)}">
+          <div class="meta"><span>${escapeHtml(cat)}</span><span class="mono amt">${fmt(amt)} · ${pct}%</span></div>
           <div class="track"><div class="fill" style="width:${pct}%"></div></div>
         </button>
         <div class="bank-tx-list">${rowsHtml}</div>
@@ -2079,6 +2549,7 @@
     if (res && res.success){
       const t = transactions.find(t => t.id === tempId);
       if (t) t.id = String(res.id);
+      render(); // so edit/remove use the real ID
     }
   });
 
@@ -2095,8 +2566,8 @@
 
   async function callScript(method, payload, opts){
     opts = opts || {};
-    if (!SCRIPT_URL || SCRIPT_URL.includes("PASTE_YOUR")){
-      statusTextEl.textContent = "Not connected — paste your Apps Script Web App URL into SCRIPT_URL in the HTML file.";
+    if (!SCRIPT_URL){
+      statusTextEl.textContent = "Not connected — open Connection Settings to connect your own Google Sheet.";
       statusEl.classList.add('error');
       return null;
     }
@@ -2105,7 +2576,9 @@
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), opts.timeoutMs || 15000);
     const isWrite = method === 'POST';
+    let writeError = '';
     if (isWrite) pendingMutations++;
+    if (ACCESS_KEY) payload = { ...payload, key: ACCESS_KEY };
     try{
       let url = SCRIPT_URL;
       const fetchOpts = { method, signal: controller.signal };
@@ -2135,6 +2608,7 @@
       // A background refresh failing quietly is fine — we're already
       // showing cached data. Only surface the error if this was a
       // user-initiated call (add/edit/delete/manual refresh).
+      if (isWrite) writeError = err.name === 'AbortError' ? 'request timed out' : err.message;
       if (!opts.silent){
         statusTextEl.textContent = "Sync error: " + (err.name === 'AbortError' ? 'request timed out' : err.message);
         statusEl.classList.add('error');
@@ -2144,9 +2618,17 @@
       clearTimeout(timeout);
       if (isWrite){
         pendingMutations--;
-        if (pendingMutations === 0 && refreshQueuedAfterMutation){
+        if (writeError){
+          // Undo the optimistic change, then ask the sheet what really happened.
+          const cached = readLocalCache_() || {};
+          applyBootstrapData_(cached);
+          renderSavings();
+          render();
+          alert('Could not confirm the save: ' + writeError + '. Check the list before entering it again.');
+        }
+        if (pendingMutations === 0){
           refreshQueuedAfterMutation = false;
-          backgroundRefresh();
+          setTimeout(backgroundRefresh, 0); // also keeps the offline cache current
         }
       }
     }
@@ -2247,7 +2729,7 @@
   function renderSavings(){
     // keep the contribution-form goal dropdown in sync
     const prevSelected = contribGoalSelect.value;
-    contribGoalSelect.innerHTML = goals.map(g => `<option value="${g.id}">${g.name}</option>`).join("");
+    contribGoalSelect.innerHTML = goals.map(g => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.name)}</option>`).join("");
     if (goals.some(g => g.id === prevSelected)) contribGoalSelect.value = prevSelected;
 
     if (goals.length === 0){
@@ -2265,7 +2747,7 @@
       const saved = goalSaved(g.id);
       const isOpenEnded = !g.targetAmount;
       const pct = isOpenEnded ? 0 : Math.min(100, Math.round((saved / g.targetAmount) * 100));
-      const dateLabel = g.targetDate ? `Target: ${g.targetDate}` : (isOpenEnded ? "Open-ended · no target" : "No target date");
+      const dateLabel = g.targetDate ? `Target: ${escapeHtml(g.targetDate)}` : (isOpenEnded ? "Open-ended · no target" : "No target date");
 
       const goalContribs = contributions
         .filter(c => c.goalId === g.id)
@@ -2275,9 +2757,9 @@
         ? `<div class="contrib-empty">No entries yet.</div>`
         : goalContribs.map(c => `
             <div class="contrib-row">
-              <span class="contrib-date">${c.date}</span>
-              <span class="contrib-note">${c.note ? c.note : (c.type === 'Deposit' ? 'Deposit' : 'Withdraw')}</span>
-              <span class="contrib-amt ${c.type}">${c.type === 'Withdraw' ? '−' : '+'}${fmt(c.amount)}</span>
+              <span class="contrib-date">${escapeHtml(c.date)}</span>
+              <span class="contrib-note">${escapeHtml(c.note ? c.note : (c.type === 'Deposit' ? 'Deposit' : 'Withdraw'))}</span>
+              <span class="contrib-amt ${escapeHtml(c.type)}">${c.type === 'Withdraw' ? '−' : '+'}${fmt(c.amount)}</span>
             </div>`).join("");
 
       const progressHtml = isOpenEnded
@@ -2289,12 +2771,12 @@
         <div class="goal-card ${!isOpenEnded && pct >= 100 ? 'complete' : ''} ${isOpenEnded ? 'open-ended' : ''}">
           <div class="goal-head">
             <div>
-              <div class="goal-name">${g.name}</div>
+              <div class="goal-name">${escapeHtml(g.name)}</div>
               <div class="goal-date">${dateLabel}</div>
             </div>
             <div class="goal-head-actions">
-              <button class="edit-goal" data-id="${g.id}" title="Edit goal">✎</button>
-              <button class="del-goal" data-id="${g.id}" title="Delete goal">✕</button>
+              <button class="edit-goal" data-id="${escapeHtml(g.id)}" title="Edit goal">✎</button>
+              <button class="del-goal" data-id="${escapeHtml(g.id)}" title="Delete goal">✕</button>
             </div>
           </div>
           <div class="goal-amounts">
@@ -2303,8 +2785,8 @@
           </div>
           ${progressHtml}
           <div class="goal-quick-actions">
-            <button type="button" class="quick-add" data-id="${g.id}">+ Add</button>
-            <button type="button" class="quick-withdraw" data-id="${g.id}">− Withdraw</button>
+            <button type="button" class="quick-add" data-id="${escapeHtml(g.id)}">+ Add</button>
+            <button type="button" class="quick-withdraw" data-id="${escapeHtml(g.id)}">− Withdraw</button>
           </div>
           <div class="contrib-list">
             <div class="contrib-list-title">Entries</div>
@@ -2341,7 +2823,7 @@
     totalSavedHeadEl.textContent = fmt(grandTotal);
     goalsCountEl.textContent = goals.length === 1 ? "1 goal" : `${goals.length} goals`;
     savedBreakdownEl.innerHTML = breakdownItems
-      .map(b => `<div class="item"><span class="dot"></span><span class="name">${b.name}</span><span class="amt">${fmt(b.saved)}</span></div>`)
+      .map(b => `<div class="item"><span class="dot"></span><span class="name">${escapeHtml(b.name)}</span><span class="amt">${fmt(b.saved)}</span></div>`)
       .join("");
     scheduleFitAmounts();
   }
@@ -2396,7 +2878,7 @@
   function resetContribForm(){
     editingContribId = null;
     contribForm.reset();
-    document.getElementById('contribDate').valueAsDate = new Date();
+    document.getElementById('contribDate').value = todayLocal_();
     selectedContribType = "Deposit";
     [...contribToggle.children].forEach(b => b.classList.toggle('active', b.dataset.type === "Deposit"));
     contribSubmitBtn.textContent = "Save";
@@ -2491,8 +2973,115 @@
     if (res && res.success){
       const c = contributions.find(c => c.id === tempId);
       if (c) c.id = String(res.id);
+      renderSavings();
+      render();
     }
   });
+
+  // ------------------------------------------------------------------
+  // Portable connection settings. Each browser can point this shared app
+  // to its own Apps Script deployment. Local cache/account settings are
+  // namespaced by endpoint, preventing one user's cached data mixing with
+  // another sheet when they switch connections in the same browser.
+  // ------------------------------------------------------------------
+  const connectionOverlay = document.getElementById('connectionOverlay');
+  const connectionUrlInput = document.getElementById('connectionUrl');
+  const connectionCurrencySelect = document.getElementById('connectionCurrency');
+  const connectionFeedback = document.getElementById('connectionFeedback');
+  const connectionSaveBtn = document.getElementById('connectionSaveBtn');
+  const connectionCancelBtn = document.getElementById('connectionCancelBtn');
+  const connectionForgetBtn = document.getElementById('connectionForgetBtn');
+  const connectionSettingsBtn = document.getElementById('connectionSettingsBtn');
+
+  function setConnectionFeedback_(message, kind){
+    connectionFeedback.textContent = message || '';
+    connectionFeedback.className = 'connection-feedback' + (kind ? ' ' + kind : '');
+  }
+  function openConnectionSettings_(){
+    connectionUrlInput.value = SCRIPT_URL || '';
+    document.getElementById('connectionKey').value = ACCESS_KEY;
+    connectionCurrencySelect.value = CURRENCY || '₱';
+    setConnectionFeedback_(SCRIPT_URL ? 'Current connection is saved in this browser. You can replace it with another sheet.' : 'First-time setup: paste your own deployed Web App URL below.', '');
+    connectionCancelBtn.style.display = SCRIPT_URL ? '' : 'none';
+    connectionForgetBtn.style.display = SCRIPT_URL ? '' : 'none';
+    connectionOverlay.classList.add('open');
+    connectionOverlay.setAttribute('aria-hidden', 'false');
+    setTimeout(() => connectionUrlInput.focus(), 40);
+  }
+  function closeConnectionSettings_(){
+    if (!SCRIPT_URL) return; // first-time setup must be completed before closing
+    connectionOverlay.classList.remove('open');
+    connectionOverlay.setAttribute('aria-hidden', 'true');
+  }
+  function normalizeAppsScriptUrl_(raw){
+    let parsed;
+    try { parsed = new URL(String(raw || '').trim()); }
+    catch(err){ throw new Error('Enter a valid Google Apps Script Web App URL.'); }
+    if (parsed.protocol !== 'https:' || parsed.hostname !== 'script.google.com'){
+      throw new Error('Use the HTTPS URL from script.google.com.');
+    }
+    if (!/^\/macros\/s\/[^/]+\/exec\/?$/.test(parsed.pathname)){
+      throw new Error('Use the deployed Web App URL ending in /macros/s/…/exec.');
+    }
+    parsed.search = '';
+    parsed.hash = '';
+    return parsed.href.replace(/\/$/, '');
+  }
+  async function connectAndSave_(){
+    let candidateUrl;
+    try { candidateUrl = normalizeAppsScriptUrl_(connectionUrlInput.value); }
+    catch(err){ setConnectionFeedback_(err.message, 'error'); return; }
+    const chosenCurrency = connectionCurrencySelect.value || '₱';
+    connectionSaveBtn.disabled = true;
+    connectionSaveBtn.textContent = 'Testing connection…';
+    setConnectionFeedback_('Checking your deployment and asking it for the dashboard data…', '');
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 18000);
+    try{
+      const accessKey = document.getElementById('connectionKey').value.trim();
+      const testUrl = candidateUrl + '?action=bootstrap&_setup=' + Date.now() + (accessKey ? '&key=' + encodeURIComponent(accessKey) : '');
+      const response = await fetch(testUrl, { method:'GET', signal:controller.signal, cache:'no-store' });
+      const raw = await response.text();
+      let data;
+      try { data = JSON.parse(raw); }
+      catch(err){ throw new Error('The URL did not return JSON. Check that the deployment is active and set to execute as you.'); }
+      if (!response.ok || !data || data.success !== true){
+        throw new Error((data && data.error) || 'The deployment responded, but did not return a successful dashboard response.');
+      }
+      localStorage.setItem(APP_CONFIG_KEY, JSON.stringify({ url:candidateUrl, currency:chosenCurrency, key:accessKey }));
+      setConnectionFeedback_('Connected successfully. Saving your settings and loading the dashboard…', 'success');
+      window.location.reload();
+    } catch(err){
+      const message = err.name === 'AbortError'
+        ? 'Connection timed out. Check your internet connection and deployment URL, then try again.'
+        : (err.message || 'Could not connect to that Apps Script deployment.');
+      setConnectionFeedback_(message, 'error');
+    } finally{
+      clearTimeout(timeoutId);
+      connectionSaveBtn.disabled = false;
+      connectionSaveBtn.textContent = 'Test & connect';
+    }
+  }
+  connectionSettingsBtn.addEventListener('click', openConnectionSettings_);
+  connectionSaveBtn.addEventListener('click', connectAndSave_);
+  connectionCancelBtn.addEventListener('click', closeConnectionSettings_);
+  connectionOverlay.addEventListener('click', function(event){
+    if (event.target === connectionOverlay) closeConnectionSettings_();
+  });
+  connectionUrlInput.addEventListener('keydown', function(event){
+    if (event.key === 'Enter') connectAndSave_();
+  });
+  document.addEventListener('keydown', function(event){
+    if (event.key === 'Escape' && connectionOverlay.classList.contains('open')) closeConnectionSettings_();
+  });
+  connectionForgetBtn.addEventListener('click', function(){
+    if (!SCRIPT_URL) return;
+    const confirmed = window.confirm('Forget this dashboard connection on this browser? Your Google Sheet data will not be deleted.');
+    if (!confirmed) return;
+    try { localStorage.removeItem(APP_CONFIG_KEY); } catch(err){}
+    window.location.reload();
+  });
+  if (!SCRIPT_URL) openConnectionSettings_();
 
   // Instant paint from cache (if any), then a silent background sync so
   // the numbers on screen are never more than one refresh cycle stale —
@@ -2500,11 +3089,268 @@
   const hadCache = hydrateFromLocalCache();
   loadAll({ silent: hadCache });
 
-  if ('serviceWorker' in navigator) {
+  // Android back button: close whatever is open before leaving the app.
+  window.ledgerBack = function(){
+    if (actionMenu.classList.contains('open')){ closeActionMenu(); return true; }
+    if (drawer.classList.contains('open')){ closeDrawer(); return true; }
+    if (SCRIPT_URL && connectionOverlay.classList.contains('open')){ closeConnectionSettings_(); return true; }
+    if (document.body.classList.contains('tx-modal-open')){ closeTxModal(); return true; }
+    return false;
+  };
+
+  // "Add Income" app shortcut
+  if (location.hash === '#new-entry' && SCRIPT_URL){ resetForm(); showDrawerSection('entry'); }
+
+  if ('serviceWorker' in navigator && !window.LedgerAndroid) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./service-worker.js').catch(() => {});
     });
   }
 </script>
+
+<script>
+(function(){
+  'use strict';
+
+  // Extend the existing render cycle without replacing its calculations or actions.
+  const originalRender = render;
+  render = function(){
+    originalRender.apply(this, arguments);
+    renderAnalytics();
+  };
+
+  const themeKey = 'ledger_theme_v1';
+  const themeButton = document.getElementById('themeToggle');
+  function applyTheme(theme){
+    document.documentElement.dataset.theme = theme;
+    if (themeButton){
+      themeButton.textContent = theme === 'dark' ? '☀' : '◐';
+      themeButton.title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+      themeButton.setAttribute('aria-label', themeButton.title);
+    }
+  }
+  let savedTheme = '';
+  try { savedTheme = localStorage.getItem(themeKey) || ''; } catch(err) {}
+  if (!savedTheme){
+    savedTheme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  applyTheme(savedTheme);
+  themeButton.addEventListener('click', function(){
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem(themeKey, next); } catch(err) {}
+  });
+
+  const quickAddButton = document.getElementById('quickAddBtn');
+  quickAddButton.addEventListener('click', function(){
+    resetForm();
+    showDrawerSection('entry');
+  });
+
+  function compactMoney(value){
+    const n = Number(value) || 0;
+    const abs = Math.abs(n);
+    if (abs >= 1000000) return CURRENCY + (n / 1000000).toFixed(abs >= 10000000 ? 0 : 1) + 'm';
+    if (abs >= 1000) return CURRENCY + (n / 1000).toFixed(abs >= 100000 ? 0 : 1) + 'k';
+    return CURRENCY + Math.round(n).toLocaleString();
+  }
+
+  function buildTrendSvg(monthData){
+    const width = 720, height = 260, left = 48, right = 700, top = 25, bottom = 204;
+    const plotHeight = bottom - top;
+    const maxValue = Math.max(1, ...monthData.map(m => Math.max(m.income, m.expense)));
+    const grid = [];
+    for (let i = 0; i <= 3; i++){
+      const y = top + (plotHeight / 3) * i;
+      const value = maxValue * (1 - i / 3);
+      grid.push(`<line class="grid-line" x1="${left}" y1="${y.toFixed(1)}" x2="${right}" y2="${y.toFixed(1)}" />`);
+      grid.push(`<text class="axis-label" x="${left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end">${escapeHtml(compactMoney(value))}</text>`);
+    }
+    const slot = (right - left) / monthData.length;
+    const barWidth = 23;
+    const bars = [];
+    const labels = [];
+    monthData.forEach((m, i) => {
+      const center = left + slot * i + slot / 2;
+      const incomeHeight = m.income > 0 ? Math.max(3, (m.income / maxValue) * plotHeight) : 0;
+      const expenseHeight = m.expense > 0 ? Math.max(3, (m.expense / maxValue) * plotHeight) : 0;
+      const incomeX = center - barWidth - 3;
+      const expenseX = center + 3;
+      const incomeY = bottom - incomeHeight;
+      const expenseY = bottom - expenseHeight;
+      bars.push(`<rect class="chart-bar income-bar" x="${incomeX.toFixed(1)}" y="${incomeY.toFixed(1)}" width="${barWidth}" height="${incomeHeight.toFixed(1)}" rx="5"><title>${escapeHtml(m.label)} income: ${escapeHtml(fmt(m.income))}</title></rect>`);
+      bars.push(`<rect class="chart-bar expense-bar" x="${expenseX.toFixed(1)}" y="${expenseY.toFixed(1)}" width="${barWidth}" height="${expenseHeight.toFixed(1)}" rx="5"><title>${escapeHtml(m.label)} expenses: ${escapeHtml(fmt(m.expense))}</title></rect>`);
+      labels.push(`<text class="month-label" x="${center.toFixed(1)}" y="232" text-anchor="middle">${escapeHtml(m.shortLabel)}</text>`);
+    });
+    return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Income and expense totals by month">${grid.join('')}${bars.join('')}${labels.join('')}</svg>`;
+  }
+
+  function renderAnalytics(){
+    const trendEl = document.getElementById('trendChart');
+    const trendSummaryEl = document.getElementById('trendSummary');
+    const insightsEl = document.getElementById('insightsContent');
+    const welcomePeriodEl = document.getElementById('welcomePeriod');
+    const welcomeDateEl = document.getElementById('welcomeDate');
+    if (!trendEl || !trendSummaryEl || !insightsEl) return;
+
+    const anchor = showAll ? new Date() : new Date(viewMonth.getFullYear(), viewMonth.getMonth(), 1);
+    const monthData = [];
+    for (let offset = 5; offset >= 0; offset--){
+      const d = new Date(anchor.getFullYear(), anchor.getMonth() - offset, 1);
+      const key = monthKey(d);
+      let monthIncome = 0, monthExpense = 0;
+      transactions.forEach(t => {
+        if (!t.date || t.date.slice(0, 7) !== key) return;
+        const amount = Number(t.amount) || 0;
+        if (t.type === 'Income') monthIncome += amount;
+        else if (t.type === 'Expense') monthExpense += amount;
+      });
+      monthData.push({
+        key,
+        label: d.toLocaleDateString(undefined, { month:'long', year:'numeric' }),
+        shortLabel: d.toLocaleDateString(undefined, { month:'short' }),
+        income: monthIncome,
+        expense: monthExpense
+      });
+    }
+
+    const trendIncome = monthData.reduce((sum, m) => sum + m.income, 0);
+    const trendExpense = monthData.reduce((sum, m) => sum + m.expense, 0);
+    trendSummaryEl.innerHTML = `
+      <div class="trend-total"><span class="trend-total-label">Income · 6 months</span><span class="trend-total-value income-text">${fmt(trendIncome)}</span></div>
+      <div class="trend-total"><span class="trend-total-label">Expenses · 6 months</span><span class="trend-total-value expense-text">${fmt(trendExpense)}</span></div>
+      <div class="trend-total"><span class="trend-total-label">Net cash flow</span><span class="trend-total-value">${fmt(trendIncome - trendExpense)}</span></div>`;
+    trendEl.innerHTML = transactions.length
+      ? buildTrendSvg(monthData)
+      : '<div class="chart-empty">Add your first income or expense to see your six-month cash-flow trend.</div>';
+    trendEl.setAttribute('aria-label', 'Six-month cash flow chart ending ' + monthData[monthData.length - 1].label);
+
+    const periodTx = currentPeriodTx();
+    const periodContribs = currentPeriodContribs();
+    let income = 0, expense = 0;
+    const categoryTotals = {};
+    periodTx.forEach(t => {
+      const amount = Number(t.amount) || 0;
+      if (t.type === 'Income') income += amount;
+      else if (t.type === 'Expense'){
+        expense += amount;
+        const category = t.category || 'Uncategorized';
+        categoryTotals[category] = (categoryTotals[category] || 0) + amount;
+      }
+    });
+    const net = income - expense;
+    const topCategory = Object.entries(categoryTotals).sort((a,b) => b[1] - a[1])[0];
+    const expenseRatio = income > 0 ? Math.round((expense / income) * 100) : null;
+
+    let days = 1;
+    if (!showAll){
+      days = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 0).getDate();
+    } else {
+      const dates = [...periodTx, ...periodContribs].map(x => x.date).filter(Boolean).sort();
+      if (dates.length){
+        const start = new Date(dates[0] + 'T12:00:00');
+        const end = new Date(dates[dates.length - 1] + 'T12:00:00');
+        days = Math.max(1, Math.round((end - start) / 86400000) + 1);
+      }
+    }
+    const dailyAverage = expense / days;
+
+    let headline = 'No transaction activity yet';
+    let detail = 'Add an income or expense entry to start building your financial picture.';
+    let highlightClass = '';
+    if (periodTx.length){
+      if (net >= 0){
+        headline = fmt(net) + ' left after spending';
+        detail = 'Recorded income is currently higher than expenses for this period.';
+      } else {
+        headline = fmt(Math.abs(net)) + ' above recorded income';
+        detail = 'Your expenses are higher than income in this selected period.';
+        highlightClass = 'negative';
+      }
+    }
+
+    const targetGoals = goals.filter(g => Number(g.targetAmount) > 0);
+    const totalTarget = targetGoals.reduce((sum, g) => sum + Number(g.targetAmount || 0), 0);
+    const totalTargetSaved = targetGoals.reduce((sum, g) => sum + goalSaved(g.id), 0);
+    const goalPct = totalTarget > 0 ? Math.max(0, Math.min(100, Math.round((totalTargetSaved / totalTarget) * 100))) : 0;
+    const goalLabel = targetGoals.length ? `${goalPct}% of target goals funded` : 'No target-based goals yet';
+
+    insightsEl.innerHTML = `
+      <div class="insight-highlight ${highlightClass}">
+        <div class="insight-eyebrow">${showAll ? 'ALL-TIME POSITION' : 'PERIOD POSITION'}</div>
+        <div class="insight-headline">${escapeHtml(headline)}</div>
+        <div class="insight-sub">${escapeHtml(detail)}</div>
+      </div>
+      <div class="insight-metrics">
+        <div class="insight-metric"><span class="insight-metric-label">Expense ratio</span><strong class="insight-metric-value">${expenseRatio === null ? '—' : expenseRatio + '%'}</strong></div>
+        <div class="insight-metric"><span class="insight-metric-label">Top category</span><strong class="insight-metric-value small">${topCategory ? escapeHtml(topCategory[0]) : '—'}</strong></div>
+        <div class="insight-metric"><span class="insight-metric-label">Top category total</span><strong class="insight-metric-value small">${topCategory ? fmt(topCategory[1]) : fmt(0)}</strong></div>
+        <div class="insight-metric"><span class="insight-metric-label">Avg. daily spend</span><strong class="insight-metric-value small">${fmt(dailyAverage)}</strong></div>
+      </div>
+      <div class="goal-progress-mini">
+        <div class="goal-progress-head"><span>Savings target progress</span><strong>${escapeHtml(goalLabel)}</strong></div>
+        <div class="goal-progress-track"><span style="width:${goalPct}%"></span></div>
+      </div>`;
+
+    if (welcomePeriodEl){
+      welcomePeriodEl.textContent = showAll ? 'All-time overview' : 'Insights for ' + viewMonth.toLocaleDateString(undefined, { month:'long', year:'numeric' });
+    }
+    if (welcomeDateEl){
+      welcomeDateEl.textContent = new Date().toLocaleDateString(undefined, { weekday:'long', month:'short', day:'numeric', year:'numeric' });
+    }
+  }
+
+  // Export the existing transaction and savings-contribution records without changing
+  // their storage model. Savings remain identified as Deposit / Withdraw rows.
+  function csvCell(value){
+    let text = value === null || value === undefined ? '' : String(value);
+    if (typeof value !== 'number' && /^[=+@\-\t\r]/.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+  document.getElementById('exportCsvBtn').addEventListener('click', function(){
+    const rows = [['Date','Type','Category','Description','Account','Amount']];
+    transactions.forEach(t => {
+      const amount = Number(t.amount) || 0;
+      rows.push([t.date, t.type, t.category, t.description || '', t.account || 'Cash', t.type === 'Expense' ? -amount : amount]);
+    });
+    contributions.forEach(c => {
+      const amount = Number(c.amount) || 0;
+      rows.push([c.date, c.type, 'Savings · ' + goalName(c.goalId), c.note || '', '', c.type === 'Withdraw' ? -amount : amount]);
+    });
+    const sortedExportRows = rows.slice(1).sort((a,b) => String(a[0]).localeCompare(String(b[0])));
+    rows.length = 1;
+    sortedExportRows.forEach(row => rows.push(row));
+    const csv = '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+    if (window.LedgerAndroid){
+      window.LedgerAndroid.saveCsv('ledger-export-' + todayLocal_() + '.csv', csv);
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'ledger-export-' + todayLocal_() + '.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('Exported ' + (rows.length - 1) + ' entries to CSV.');
+  });
+
+  let toastTimer = null;
+  function showToast(message){
+    const toast = document.getElementById('appToast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+  }
+
+  // The original first paint occurs before this enhancement script runs.
+  // Render the analytics once now; all future original renders call the wrapper above.
+  renderAnalytics();
+})();
+</script>
+
 </body>
 </html>
